@@ -791,7 +791,7 @@ addEventListener('resize',fitScreen);addEventListener('orientationchange',()=>se
 const calm=()=>document.body.classList.contains('calm')||matchMedia('(prefers-reduced-motion:reduce)').matches;
 const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
 /* colour themes */
-const THEMES=[['ดำแดงนูนยุบ','#ff2a36','#7d1620'],['ฟ้านีออน','#3df3ff','#8b5cff'],['ม่วงชมพู','#ff6ad5','#7b5cff'],['เขียวเลเซอร์','#5dffa8','#00c2ff'],['ส้มไฟ','#ffb03a','#ff3d6e'],['ทองดำ','#ffd60a','#ff8a1f']];
+const THEMES=[['ดำแดง','#ff2a36','#7d1620'],['ฟ้านีออน','#3df3ff','#8b5cff'],['ม่วงชมพู','#ff6ad5','#7b5cff'],['เขียวเลเซอร์','#5dffa8','#00c2ff'],['ส้มไฟ','#ffb03a','#ff3d6e'],['ทองดำ','#ffd60a','#ff8a1f']];
 function setTheme(i){if(!THEMES[i])i=0;const t=THEMES[i],s=document.documentElement.style;s.setProperty('--acc',t[1]);s.setProperty('--vio',t[2]);pref('xps10look',i);document.body.classList.toggle('velvet',i===0);
  [...$('themes').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));}
 THEMES.forEach(([n,a,b],i)=>{const x=document.createElement('button');x.type='button';x.textContent=n;x.style.setProperty('--a',a);x.style.setProperty('--b',b);x.onclick=()=>setTheme(i);$('themes').append(x);});
@@ -989,7 +989,7 @@ $('qFind').onclick=()=>openPicker(s=>{const t=identify(s.msb,s.lsb,s.pc);
  if(fire({name:s.name,type:t.type,num:t.num})){cur=null;$('lcd').textContent=s.name;drawPads();}else toast('เชื่อมต่อคีย์บอร์ดก่อน');});
 
 /* stage lock: no editing, no menu, no dragging until the lock is held */
-{let held=0;const b=$('qLock'),set=v=>{document.body.classList.toggle('locked',v);b.setAttribute('aria-pressed',v);b.textContent=v?'🔒':'🔓';
+{let held=0;const b=$('qLock'),set=v=>{document.body.classList.toggle('locked',v);b.setAttribute('aria-pressed',v);
   if(v&&editing)$('edit').click();document.querySelectorAll('nav button,#edit').forEach(x=>x.disabled=v);toast(v?'ล็อกหน้าจอแล้ว · กดค้างที่กุญแจเพื่อปลด':'ปลดล็อกแล้ว');};
  b.addEventListener('pointerdown',()=>{if(document.body.classList.contains('locked'))held=setTimeout(()=>{held=-1;set(false);buzz();},700);});
  for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{if(held>0)clearTimeout(held);});

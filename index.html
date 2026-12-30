@@ -145,13 +145,13 @@ progress{width:100%;accent-color:var(--acc)}
 body{background:radial-gradient(80% 70% at 85% -10%,#2a1a63aa,#0000 60%),radial-gradient(70% 60% at 0 110%,#06465c99,#0000 60%),#03040a;background-attachment:fixed}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#7fb4ff0d 1px,#0000 1px) 0 0/100% 28px,linear-gradient(90deg,#7fb4ff0d 1px,#0000 1px) 0 0/28px 100%;mask-image:radial-gradient(100% 100% at 50% 40%,#000 30%,#0000 90%);-webkit-mask-image:radial-gradient(100% 100% at 50% 40%,#000 30%,#0000 90%)}
 button{background:linear-gradient(160deg,#1a2542cc,#0b1020cc);border-color:var(--edge2);border-radius:12px;box-shadow:inset 0 1px 0 #ffffff14}
-button.main,#dSave,#kOk,#aOk{background:linear-gradient(100deg,var(--acc),#6aa8ff 55%,var(--vio));border:0;color:#03101a;box-shadow:0 0 18px color-mix(in srgb,var(--acc) 33%,#0000)}
+button.main,#dSave,#kOk,#aOk{background:linear-gradient(100deg,var(--acc),var(--vio));border:0;color:#03101a;box-shadow:0 0 18px color-mix(in srgb,var(--acc) 33%,#0000)}
 button[aria-pressed=true]{background:linear-gradient(160deg,#ffc15e,#ff7a18);border-color:#ffd9a0;box-shadow:0 0 16px #ff8a1f88}
 input,select,textarea{background:#050815d9;border-color:var(--edge2);border-radius:12px}
 .stage{background:#04060fd9;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--edge)}
 .lcd{border:0;border-radius:12px;background:linear-gradient(#070d1c,#070d1c) padding-box,linear-gradient(100deg,var(--acc),color-mix(in srgb,var(--acc) 13%,#0000) 45%,var(--vio)) border-box;border:1px solid #0000;box-shadow:0 0 20px color-mix(in srgb,var(--acc) 17%,#0000)}
 .lcd small{color:var(--acc);background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 15%,#0000),color-mix(in srgb,var(--acc) 2%,#0000))}
-.lcd b{background-image:linear-gradient(90deg,#fff,#bff9ff 40%,#c6b0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lcd b{background-image:linear-gradient(90deg,#fff,#fff 40%,color-mix(in srgb,var(--acc) 40%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent}
 .lcd::after{content:"";position:absolute;right:12px;top:50%;width:46px;height:18px;margin-top:-9px;pointer-events:none;opacity:.8;background:repeating-linear-gradient(90deg,var(--acc) 0 3px,#0000 3px 7px);-webkit-mask:linear-gradient(#000 0 0);clip-path:polygon(0 70%,7% 70%,7% 100%,15% 100%,15% 20%,22% 20%,22% 100%,30% 100%,30% 50%,37% 50%,37% 100%,45% 100%,45% 0,52% 0,52% 100%,60% 100%,60% 35%,67% 35%,67% 100%,76% 100%,76% 60%,83% 60%,83% 100%,91% 100%,91% 80%,100% 80%,100% 100%,0 100%)}
 #conn{border-color:var(--acc);color:var(--acc)}
 nav{background:#05071199;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
@@ -300,6 +300,56 @@ body.velvet .pads .pad.on::after,body.velvet .pads .pad[aria-pressed=true]::afte
 body.velvet .pad.on *,body.velvet .pad[aria-pressed=true] *{color:#fff!important}
 body.velvet .pads .pad.ghost{box-shadow:0 0 0 2px #ff2a36,0 16px 30px #000c!important}
 #quick .qstep>.qmid{width:auto;color:var(--ink);font-size:14px}#quick .qstep .qmid .val{color:var(--ink)}#quick .qstep .qmid .val.changed{color:var(--acc)}
+
+/* ===== black-red: carbon weave, one set of controls everywhere ===== */
+body.velvet{--card:#161415;--edge:#ffffff10;--edge2:#ffffff1f;--line:#ff2a3640;--hot:#ff2a36;--vio:#a5101b!important;accent-color:#ff2a36;
+ --btn:linear-gradient(#272426,#171516);--red:linear-gradient(#ff3b46,#b80d18)}
+html:has(body.velvet),body.velvet{background:#0b0a0b!important}
+body.velvet::before{display:block!important;content:"";position:fixed;inset:0;z-index:-1;-webkit-mask-image:none;mask-image:none;animation:none;opacity:1;
+ background:
+  radial-gradient(70% 90% at 100% 0,#ff142845,#0000 60%),radial-gradient(60% 80% at 0 100%,#ff142838,#0000 60%),
+  linear-gradient(27deg,#070707 3px,#0000 3px) 0 3px/12px 12px,linear-gradient(207deg,#070707 3px,#0000 3px) 6px 0/12px 12px,
+  linear-gradient(27deg,#302d30 3px,#0000 3px) 0 6px/12px 12px,linear-gradient(207deg,#302d30 3px,#0000 3px) 6px 3px/12px 12px,
+  linear-gradient(90deg,#171617 6px,#0000 6px) 0 0/12px 12px,
+  linear-gradient(#222022 25%,#1a191a 25% 50%,#0000 50% 75%,#2a272a 75%) 0 0/12px 12px #0f0e0f}
+body.velvet .stage{background:#0b0a0be6!important;border-bottom:2px solid #ff2a36;box-shadow:0 2px 10px #ff2a3640}
+body.velvet nav{background:#0b0a0bed!important;border-right:1px solid #ff2a3666!important}
+body.velvet nav button[aria-selected=true]{background:linear-gradient(90deg,#ff2a3640,#ff2a3608)!important;border-color:#ff2a36!important}
+
+body.velvet button:not(.pad):not(nav button):not(.val):not(.bar),body.velvet select,body.velvet .lcd,body.velvet input:not([type=range]):not([type=checkbox]),body.velvet textarea{
+ background:var(--btn)!important;color:#fff5f5!important;border:1px solid #ffffff17!important;border-radius:12px!important;box-shadow:inset 0 1px 0 #ffffff14,0 3px 6px #000a!important}
+body.velvet .lcd{border-color:#ff2a3666!important}
+body.velvet .lcd b{background-image:none;color:#fff!important;-webkit-text-fill-color:#fff}
+/* primary and switched-on buttons are solid red, never a mix of other colours */
+body.velvet.velvet.velvet.velvet button.main,body.velvet.velvet.velvet.velvet #dSave,body.velvet.velvet.velvet.velvet #kOk,body.velvet.velvet.velvet.velvet #aOk,body.velvet.velvet.velvet.velvet button[aria-pressed=true]:not(.pad):not(.bar),body.velvet.velvet.velvet.velvet button[aria-selected=true]:not(nav button){
+ background:var(--red)!important;color:#fff!important;border-color:#ff6b73!important}
+body.velvet .seg{background:#000a!important;border:1px solid #ffffff17}
+body.velvet.velvet.velvet.velvet .seg button:not([aria-selected=true]){background:none!important;border-color:#0000!important;box-shadow:none!important;color:#bfa3a6!important}
+body.velvet .panel,body.velvet details.card,body.velvet dialog{background:linear-gradient(#1b191af5,#121011f5)!important;border:1px solid #ffffff14!important;box-shadow:0 6px 18px #0009!important}
+body.velvet input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#a5101b,#ff2a36 var(--p,0%),#2c292b var(--p,0%));box-shadow:inset 0 1px 2px #000}
+body.velvet input[type=range]::-webkit-slider-thumb{background:radial-gradient(circle,#ff2a36 0 4px,#f4eeee 5px);border:0;box-shadow:0 1px 5px #000c}
+body.velvet .bar,body.velvet #lParts button{--c:#ff2a36!important}
+body.velvet .bar{color:#fff!important}
+body.velvet #lParts button.lit{border-color:#ff2a36!important}
+body.velvet .pads .pad{background:linear-gradient(#262325,#151314)!important;border:1px solid #ffffff14!important;border-radius:16px!important;box-shadow:inset 0 1px 0 #ffffff12,0 5px 9px #000d!important}
+body.velvet .pads .pad.on,body.velvet .pads .pad[aria-pressed=true]{background:linear-gradient(#1a0d0f,#241013)!important;border-color:#ff2a36!important;box-shadow:inset 3px 4px 10px #000d,inset 0 0 0 1px #ff2a36,0 0 9px #ff2a3666!important}
+body.velvet .pad.ghost{--c:#ff2a36!important;background:linear-gradient(#3a1418,#1d0b0d)!important;border:2px solid #ff2a36!important;border-radius:16px!important;box-shadow:0 14px 26px #000d,0 0 12px #ff2a3688!important;color:#fff}
+body.velvet .pad.ghost .k{color:#ff6b73!important}
+body.velvet .pad.target{outline:3px dashed #ff6b73!important}
+body.velvet #toast{background:#1b191af7;border-color:#ff2a36}
+
+/* every control in the top rows shares one height and one corner */
+#quick button,#quick #qStop,#quick #qFind,#quick #qLock{min-height:40px;height:40px;align-self:center}
+#quick .qstep .qmid .val{height:24px;min-height:24px}
+#quick button svg{width:20px;height:20px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#quick #qStop svg rect{fill:currentColor;stroke:none}
+#qLock .shut,#qLock[aria-pressed=true] .open{display:none}#qLock[aria-pressed=true] .shut{display:block}
+.qvol{flex-direction:column!important;justify-content:center;gap:2px!important}.qvol input{width:100%;flex:none!important;height:30px!important;min-height:30px!important;margin:0}
+.qvol .cap{display:flex;gap:5px;justify-content:center;font-size:10px;color:var(--dim);line-height:1.2;white-space:nowrap}
+.qvol .cap output{width:auto!important;font-size:10px!important;color:var(--ink)}
+body.velvet #qLayers button[aria-pressed=false]{opacity:.55}
+#pFx>.panel:not([hidden]):has(>#mBody:empty){display:block}
+body.velvet.velvet.velvet.velvet .snd button.pick,body.velvet.velvet.velvet.velvet .snd button.star{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}body.velvet .snd{border-color:#ffffff1f!important;box-shadow:0 3px 6px #000a}body.velvet .snd{background:#161415!important}body.velvet .snd.on{border-color:#ff2a36!important}
 </style>
 </head>
 <body>
@@ -333,8 +383,8 @@ body.velvet .pads .pad.ghost{box-shadow:0 0 0 2px #ff2a36,0 16px 30px #000c!impo
    <div id="quick" role="group" aria-label="ปรับด่วน"><div id="qLayers" role="group" aria-label="เลเยอร์"></div>
  <div class="qstep"><button type="button" id="qOctD" aria-label="อ็อกเทฟลง">−</button><span class="qmid"><small aria-hidden="true">อ็อกเทฟ</small><button type="button" class="val" id="qOct" aria-label="อ็อกเทฟ กดเพื่อรีเซ็ต">0</button></span><button type="button" id="qOctU" aria-label="อ็อกเทฟขึ้น">+</button></div>
  <div class="qstep"><button type="button" id="qKeyD" aria-label="คีย์ลง">−</button><span class="qmid"><small aria-hidden="true">คีย์</small><button type="button" class="val" id="qKey" aria-label="คีย์ กดเพื่อรีเซ็ต">0</button></span><button type="button" id="qKeyU" aria-label="คีย์ขึ้น">+</button></div>
- <label class="qvol"><input type="range" id="qVol" min="0" max="127" value="100" aria-label="ความดัง"><output id="qVolOut">100%</output></label>
- <button type="button" id="qStop" aria-label="หยุดเสียงค้าง">■</button><button type="button" id="qFind" aria-label="ค้นหาเสียง">🔍</button><button type="button" id="qLock" aria-pressed="false" aria-label="ล็อกหน้าจอ">🔓</button></div>
+ <label class="qvol"><span class="cap">ความดัง <output id="qVolOut">100%</output></span><input type="range" id="qVol" min="0" max="127" value="100" aria-label="ความดัง"></label>
+ <button type="button" id="qStop" aria-label="หยุดเสียงค้าง"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><button type="button" id="qFind" aria-label="ค้นหาเสียง"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button type="button" id="qLock" aria-pressed="false" aria-label="ล็อกหน้าจอ"><svg class="open" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 7.700-1.500"/></svg><svg class="shut" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div>
  <div class="pads" id="pads"></div>
   </section>
   <section id="tTone" hidden>
