@@ -414,8 +414,8 @@ function openPicker(cb){pickCb=cb;shown=60;$('libQ').value='';drawLib();$('lib')
 function drawLib(){
  const all=sounds(),q=$('libQ').value.trim().toLowerCase(),c=CATS.find(x=>x[0]===cat);
  const box=$('cats');box.textContent='';
- for(const[k,label,ids]of[['fav','★ โปรด',null],['user','ของฉัน (User)',null],...CATS]){const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',cat===k);b.onclick=()=>{cat=k;shown=60;drawLib();};box.append(b);}
- let list=all.filter(s=>cat==='fav'?favs.has(skey(s)):cat==='user'?s.msb===87&&s.lsb<2:!c||!c[2]||c[2].includes(s.c));
+ for(const[k,label,ids]of[['fav','★ โปรด',null],['recent','ล่าสุด',null],['user','ของฉัน (User)',null],...CATS]){const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',cat===k);b.onclick=()=>{cat=k;shown=60;drawLib();};box.append(b);}
+ let list=cat==='recent'?recent.map(k=>all.find(s=>skey(s)===k)).filter(Boolean):all.filter(s=>cat==='fav'?favs.has(skey(s)):cat==='user'?s.msb===87&&s.lsb<2:!c||!c[2]||c[2].includes(s.c));
  if(q)list=list.filter(s=>(s.name+' '+s.id).toLowerCase().includes(q));
  const g=$('libList');g.textContent='';
  for(const s of list.slice(0,shown)){const d=document.createElement('div');d.className='snd';
@@ -791,11 +791,11 @@ addEventListener('resize',fitScreen);addEventListener('orientationchange',()=>se
 const calm=()=>document.body.classList.contains('calm')||matchMedia('(prefers-reduced-motion:reduce)').matches;
 const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
 /* colour themes */
-const THEMES=[['ฟ้านีออน','#3df3ff','#8b5cff'],['ม่วงชมพู','#ff6ad5','#7b5cff'],['เขียวเลเซอร์','#5dffa8','#00c2ff'],['ส้มไฟ','#ffb03a','#ff3d6e'],['ทองดำ','#ffd60a','#ff8a1f']];
-function setTheme(i){const t=THEMES[i]||THEMES[0],s=document.documentElement.style;s.setProperty('--acc',t[1]);s.setProperty('--vio',t[2]);pref('xps10theme',i);
+const THEMES=[['ดำแดงกำมะหยี่','#ff2a36','#7d1620'],['ฟ้านีออน','#3df3ff','#8b5cff'],['ม่วงชมพู','#ff6ad5','#7b5cff'],['เขียวเลเซอร์','#5dffa8','#00c2ff'],['ส้มไฟ','#ffb03a','#ff3d6e'],['ทองดำ','#ffd60a','#ff8a1f']];
+function setTheme(i){if(!THEMES[i])i=0;const t=THEMES[i],s=document.documentElement.style;s.setProperty('--acc',t[1]);s.setProperty('--vio',t[2]);pref('xps10look',i);document.body.classList.toggle('velvet',i===0);
  [...$('themes').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));}
 THEMES.forEach(([n,a,b],i)=>{const x=document.createElement('button');x.type='button';x.textContent=n;x.style.setProperty('--a',a);x.style.setProperty('--b',b);x.onclick=()=>setTheme(i);$('themes').append(x);});
-setTheme(+pref('xps10theme')||0);
+setTheme(+pref('xps10look')||0);
 $('fxOn').checked=pref('xps10calm')!=='1';document.body.classList.toggle('calm',!$('fxOn').checked);
 $('fxOn').onchange=()=>{pref('xps10calm',$('fxOn').checked?'0':'1');document.body.classList.toggle('calm',!$('fxOn').checked);};
 /* notes played on the keyboard: light bars and name the chord */
@@ -879,11 +879,11 @@ function toast(text,undo){
 }
 {let t=null;const box=$('pads');
  const clear=()=>{if(!t)return;clearTimeout(t.hold);clearTimeout(t.edge);box.style.transform='';if(t.ghost)t.ghost.remove();if(t.pad)t.pad.classList.remove('down','lifted');box.querySelectorAll('.target').forEach(b=>b.classList.remove('target'));t=null;};
- const lift=()=>{if(!t||!t.pad)return;const r=t.pad.getBoundingClientRect();t.drag=true;t.from={p:S.page,i:[...box.children].indexOf(t.pad)};
+ const lift=()=>{if(!t||!t.pad||document.body.classList.contains('locked'))return;const r=t.pad.getBoundingClientRect();t.drag=true;t.from={p:S.page,i:[...box.children].indexOf(t.pad)};
   const g=t.pad.cloneNode(true);g.classList.add('ghost');g.classList.remove('down');g.style.cssText+=`;width:${r.width}px;height:${r.height}px;left:${r.left}px;top:${r.top}px`;document.body.append(g);
   t.ghost=g;t.off={x:t.x-r.left,y:t.y-r.top};t.pad.classList.remove('down');t.pad.classList.add('lifted');buzz();};
  const under=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.closest('#pads .pad');};
- const start=e=>{if(e.button||!e.isPrimary||$('tPlay').hidden||e.target.closest('select,#conn,.stage>.row,#tPlay>.row,#pageTools'))return;clear();
+ const start=e=>{if(e.button||!e.isPrimary||$('tPlay').hidden||e.target.closest('select,#conn,.stage>.row,#tPlay>.row,#pageTools,#quick'))return;clear();
   t={x:e.clientX,y:e.clientY,id:e.pointerId,pad:e.target.closest('.pad'),swipe:false,drag:false};
   if(t.pad){t.pad.classList.add('down');t.hold=setTimeout(lift,380);}};
  const move=e=>{if(!t||e.pointerId!==t.id)return;const dx=e.clientX-t.x,dy=e.clientY-t.y;
@@ -908,3 +908,82 @@ if(window.visualViewport)visualViewport.addEventListener('resize',fitPads);
 document.querySelectorAll('nav button,#edit,#grab,#notch').forEach(b=>b.addEventListener(b.id==='notch'?'change':'click',()=>requestAnimationFrame(fitPads)));
 new ResizeObserver(()=>fitPads()).observe(document.querySelector('.stage'));
 drawPages();setTimeout(fitPads,400);
+
+/* ===================== live bar: layers on/off, octave, key, volume, stop, search, lock ===================== */
+const QK={oct:0,key:0,vol:100,data:null,id:'',tok:0,quiet:0};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const PT=[0x1F,0,0,0];
+function paintQuick(){
+ const d=QK.data;[...$('qLayers').children].forEach((b,i)=>{let on=false,name='';
+  if(d&&d.perf){const q=d.parts[i];if(q){on=!!q.z[1];name=q.name||'พาร์ต '+(i+1);}}
+  else if(d){on=!!d.tmt[TMT[i]];name='โทน '+(i+1);}
+  b.disabled=!d;b.setAttribute('aria-pressed',on);b.children[1].textContent=name||'–';
+  b.setAttribute('aria-label',`เลเยอร์ ${i+1} ${name} ${on?'เปิด':'ปิด'}`);});
+ $('qOct').textContent=sg(QK.oct);$('qKey').textContent=sg(QK.key);$('qVol').value=QK.vol;$('qVolOut').textContent=QK.vol+'%';
+ $('qOct').classList.toggle('changed',!!QK.oct);$('qKey').classList.toggle('changed',!!QK.key);$('qVolOut').classList.toggle('changed',QK.vol!==100);
+}
+/* offsets are always counted from the sound as it was loaded, so tapping twice never stacks up wrongly */
+function applyQuick(){
+ const d=QK.data;if(!d)return;
+ const level=v=>clamp(Math.round(v*QK.vol/100),0,127);
+ if(d.perf)d.parts.forEach((q,i)=>{if(!q||!q.z[1]||!q.p)return;
+  send(dt1([0x10,0,0x50+i,0],[clamp(q.z[0]+QK.oct,61,67)]));
+  send(dt1([0x10,0,0x20+i,9],[clamp(q.p[9]+QK.key,16,112)]));
+  send(dt1([0x10,0,0x20+i,7],[level(q.p[7])]));});
+ else{send(dt1(at(PT,0x13),[clamp(d.com[0x13]+QK.oct,61,67)]));send(dt1(at(PT,0x11),[clamp(d.com[0x11]+QK.key,16,112)]));send(dt1(at(PT,0x0E),[level(d.com[0x0E])]));}
+}
+const changed=()=>QK.oct||QK.key||QK.vol!==100;
+async function quickLoad(){
+ if(!out||!sysex||scanning||$('tPlay').hidden)return;
+ const my=++QK.tok;QK.data=null;paintQuick();
+ const x=await readSetup(500);if(my!==QK.tok||!x)return;
+ const b=x.mode===1?x.perf:x.patch;QK.id=[x.mode,b.msb,b.lsb,b.pc].join('.');
+ let d;
+ if(x.mode===1){const parts=[];
+  for(let i=0;i<16;i++){const z=await ask1([0x10,0,0x50+i,0],0x1B,400);if(my!==QK.tok)return;if(!z||z.length<14)return;
+   let p=null;if(z[1]||i<4){p=await ask1([0x10,0,0x20+i,0],0x31,400);if(my!==QK.tok)return;if(!p||p.length<0x25)return;}
+   parts.push({z,p,name:''});}
+  d={perf:true,parts};}
+ else if(x.mode===0){const com=await ask1(PT,0x26,500),tmt=await ask2(at(PT,0x800),0x29,600);if(my!==QK.tok||!com||com.length<0x26||!tmt)return;d={perf:false,com,tmt};}
+ else return;
+ QK.data=d;if(changed())applyQuick();paintQuick();
+ if(d.perf)for(let i=0;i<4;i++){const n=text(await ask1(nameAddr(i,d.parts[i].p[4]),12,300));if(my!==QK.tok)return;d.parts[i].name=n;paintQuick();}
+}
+{const hush=()=>{QK.tok++;QK.data=null;QK.quiet=Date.now()+2500;paintQuick();};
+ const perf0=firePerf,patch0=firePatch;
+ firePerf=async function(r,p,my,tones){hush();await perf0(r,p,my,tones);if(my===seq){QK.quiet=0;quickLoad();}};
+ firePatch=async function(r,p,my,tones){hush();await patch0(r,p,my,tones);if(my===seq){remember(r);await later(150);if(my===seq){QK.quiet=0;quickLoad();}}};}
+/* follow sounds changed on the keyboard itself */
+setInterval(async()=>{if(!out||!sysex||scanning||document.hidden||$('tPlay').hidden||document.querySelector('dialog[open]')||Date.now()<QK.quiet)return;
+ const my=QK.tok,x=await readSetup(300);if(!x||my!==QK.tok)return;const b=x.mode===1?x.perf:x.patch;
+ if([x.mode,b.msb,b.lsb,b.pc].join('.')!==QK.id)quickLoad();},2000);
+
+for(let i=0;i<4;i++){const b=document.createElement('button');b.type='button';b.innerHTML='<b></b><small></small>';b.firstChild.textContent=i+1;
+ b.onclick=()=>{const d=QK.data;if(!d)return;
+  if(d.perf){const q=d.parts[i];q.z[1]=q.z[1]?0:1;send(dt1([0x10,0,0x50+i,1],[q.z[1]]),'เลเยอร์ '+(i+1));if(q.z[1]&&changed())applyQuick();}
+  else{const o=TMT[i];d.tmt[o]=d.tmt[o]?0:1;send(dt1(at(PT,0x800+o),[d.tmt[o]]),'โทน '+(i+1));}
+  buzz();paintQuick();};
+ $('qLayers').append(b);}
+const need=()=>{if(QK.data)return true;if(!out||!sysex)toast('เชื่อมต่อคีย์บอร์ดก่อน');else{toast('กำลังอ่านเสียง ลองอีกครั้ง');quickLoad();}return false;};
+for(const[id,k,dv,lo,hi]of[['qOctD','oct',-1,-3,3],['qOctU','oct',1,-3,3],['qKeyD','key',-1,-12,12],['qKeyU','key',1,-12,12]])
+ $(id).onclick=()=>{if(!need())return;QK[k]=clamp(QK[k]+dv,lo,hi);applyQuick();paintQuick();buzz();};
+for(const[id,k]of[['qOct','oct'],['qKey','key']])$(id).onclick=()=>{if(!QK[k]||!need())return;QK[k]=0;applyQuick();paintQuick();};
+let volTimer=0;
+$('qVol').oninput=()=>{if(!need()){paintQuick();return;}QK.vol=+$('qVol').value;paintQuick();if(!volTimer)volTimer=setTimeout(()=>{volTimer=0;applyQuick();},60);};
+$('qStop').onclick=()=>{$('panic').click();toast('หยุดเสียงค้างแล้ว');};
+
+/* search: play any sound straight from the list; keeps the last ones used */
+const RKEY='xps10recent';let recent=[];
+try{recent=JSON.parse(localStorage.getItem(RKEY))||[];}catch(e){}
+function remember(r){const k=r.msb+'.'+r.lsb+'.'+r.pc;recent=[k,...recent.filter(x=>x!==k)].slice(0,30);pref(RKEY,JSON.stringify(recent));}
+$('qFind').onclick=()=>openPicker(s=>{const t=identify(s.msb,s.lsb,s.pc);
+ if(fire({name:s.name,type:t.type,num:t.num})){cur=null;$('lcd').textContent=s.name;drawPads();}else toast('เชื่อมต่อคีย์บอร์ดก่อน');});
+
+/* stage lock: no editing, no menu, no dragging until the lock is held */
+{let held=0;const b=$('qLock'),set=v=>{document.body.classList.toggle('locked',v);b.setAttribute('aria-pressed',v);b.textContent=v?'🔒':'🔓';
+  if(v&&editing)$('edit').click();document.querySelectorAll('nav button,#edit').forEach(x=>x.disabled=v);toast(v?'ล็อกหน้าจอแล้ว · กดค้างที่กุญแจเพื่อปลด':'ปลดล็อกแล้ว');};
+ b.addEventListener('pointerdown',()=>{if(document.body.classList.contains('locked'))held=setTimeout(()=>{held=-1;set(false);buzz();},700);});
+ for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{if(held>0)clearTimeout(held);});
+ b.onclick=e=>{if(held===-1){held=0;return;}if(!document.body.classList.contains('locked'))set(true);else if(e.detail===0)set(false);else toast('กดค้างเพื่อปลดล็อก');};
+ b.addEventListener('contextmenu',e=>e.preventDefault());}
+paintQuick();setTimeout(fitPads,500);

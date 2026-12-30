@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#05070b">
+<meta name="theme-color" content="#0f0708">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>xps-1000X</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
-:root{--probe-l:env(safe-area-inset-left,0px);--safe-t:env(safe-area-inset-top,0px);--safe-r:env(safe-area-inset-right,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);color-scheme:dark;--page:#05070b;--card:#0f141d;--metal:#171e2a;--edge:#222b3a;--edge2:#303b4f;--ink:#eef3fb;--dim:#8694ab;--line:#222b3a;--acc:#22d3ee;--hot:#ff8a1f;--on:#031318;--red:#ff5468;--ok:#4ade80;--display:"Chakra Petch","IBM Plex Sans Thai",system-ui,sans-serif;--tabs:66px}
+:root{--probe-l:env(safe-area-inset-left,0px);--safe-t:env(safe-area-inset-top,0px);--safe-r:env(safe-area-inset-right,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);color-scheme:dark;--page:#0f0708;--card:#0f141d;--metal:#171e2a;--edge:#222b3a;--edge2:#303b4f;--ink:#eef3fb;--dim:#8694ab;--line:#222b3a;--acc:#22d3ee;--hot:#ff8a1f;--on:#031318;--red:#ff5468;--ok:#4ade80;--display:"Chakra Petch","IBM Plex Sans Thai",system-ui,sans-serif;--tabs:66px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 body{margin:0;background:radial-gradient(120% 60% at 50% 0,#101a2a 0,var(--page) 60%) fixed,var(--page);color:var(--ink);font:16px/1.45 "IBM Plex Sans Thai","Chakra Petch","Leelawadee UI",system-ui,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -21,7 +21,7 @@ button[aria-pressed=true]{background:linear-gradient(#ffa24a,#f57a0a);border-col
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 input,select,textarea{background:#080b11;border:1px solid var(--edge2);border-radius:10px;min-height:46px;padding:6px 12px;width:100%;font-size:16px}
 /* screen header */
-.stage{position:sticky;top:0;z-index:20;padding:max(8px,var(--safe-t)) max(10px,var(--safe-r)) 8px max(10px,var(--safe-l));background:#05070bf2;border-bottom:1px solid var(--edge)}
+.stage{position:sticky;top:0;z-index:20;padding:max(8px,var(--safe-t)) max(10px,var(--safe-r)) 8px max(10px,var(--safe-l));background:#0f0708f2;border-bottom:1px solid var(--edge)}
 .top{display:flex;align-items:center;gap:8px;max-width:1060px;margin:auto}
 .top h1{font:700 14px var(--display);letter-spacing:.14em;margin:0;flex:1;white-space:nowrap}.top h1 i{font-style:normal;color:var(--hot)}
 .top button{min-height:34px;font-size:12px;border-radius:99px;padding:2px 14px}
@@ -38,7 +38,7 @@ nav button[aria-selected=true]{color:var(--acc);border-top-color:var(--acc);back
 /* scene tiles */
 .pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pad{--c:var(--acc);min-height:104px;padding:0;border-radius:9px;text-align:left;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:linear-gradient(#141b27,#0d121a);border:1px solid #263143}
-.pad .k{font:700 11px var(--display);letter-spacing:.06em;color:#05070b;background:var(--c);padding:3px 9px;white-space:nowrap;overflow:hidden}
+.pad .k{font:700 11px var(--display);letter-spacing:.06em;color:#0f0708;background:var(--c);padding:3px 9px;white-space:nowrap;overflow:hidden}
 .pad .t{margin:auto 0;padding:5px 9px;font:700 clamp(17px,5vw,22px)/1.25 var(--display);overflow-wrap:anywhere}
 .pad .q{font:600 11px var(--display);color:var(--dim);padding:0 9px 6px}
 .pad.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 0 18px color-mix(in srgb,var(--c) 55%,#0000);background:color-mix(in srgb,var(--c) 24%,#0d121a)}
@@ -102,7 +102,7 @@ progress{width:100%;accent-color:var(--acc)}
  nav button{flex:1;min-height:44px;flex-direction:column;gap:2px;border:0;border-left:3px solid transparent;font-size:10px;padding:2px 0}
  nav button[aria-selected=true]{border-left-color:var(--acc);background:linear-gradient(90deg,#22d3ee2e,#0000)}
  nav svg{display:block;width:20px;height:20px}
- .stage{position:sticky;display:flex;align-items:center;gap:8px;height:var(--head);padding:5px max(8px,var(--safe-r)) 5px 8px;background:#05070bf2;border-bottom:1px solid var(--edge)}
+ .stage{position:sticky;display:flex;align-items:center;gap:8px;height:var(--head);padding:5px max(8px,var(--safe-r)) 5px 8px;background:#0f0708f2;border-bottom:1px solid var(--edge)}
  .top{margin:0;order:2;flex:none}.top h1{display:none}
  .lcd{order:1;flex:1;min-width:0;margin:0;display:flex;align-items:stretch;height:40px}
  .lcd small{display:flex;align-items:center;max-width:42%;padding:0 10px}.lcd b{font-size:1.3rem;line-height:40px;padding:0 12px;flex:1;min-width:0}
@@ -262,6 +262,39 @@ nav button[aria-selected=true] svg{filter:drop-shadow(0 0 3px var(--acc))}
 #toast{position:fixed;z-index:95;left:50%;bottom:max(12px,var(--safe-b));transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#111a30f2;border:1px solid var(--acc);border-radius:99px;padding:5px 6px 5px 16px;font-size:14px;white-space:nowrap;box-shadow:0 8px 20px #000a}
 #toast button{min-height:34px;border-radius:99px}#toast span{padding:5px 8px 5px 0}
 @media(prefers-reduced-motion:reduce){.pad.down,.pad.target,.pad.ghost{transform:none}}
+
+/* ===== live bar ===== */
+#quick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;align-items:stretch}
+#quick button{min-height:42px;padding:0;min-width:36px}
+#qLayers{display:grid;grid-template-columns:repeat(4,minmax(40px,1fr));gap:5px;flex:2 1 196px}
+#qLayers button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;overflow:hidden;min-width:0}
+#qLayers b{font-size:15px}#qLayers small{font-size:9px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 3px;opacity:.85}
+#qLayers button[aria-pressed=false]{opacity:.5}#qLayers button[aria-pressed=true]{background:var(--acc);color:#10040a;border-color:var(--acc)}
+.qstep{display:flex;align-items:center;gap:2px}.qstep>span{font-size:10px;color:var(--dim);width:22px;line-height:1.1}
+#quick .qstep button{min-width:30px}#quick .qstep .val{min-width:30px;background:none;border:0;box-shadow:none;font-weight:700;font-size:15px}
+.changed{color:var(--acc)!important}
+.qvol{display:flex;align-items:center;gap:5px;flex:1 1 110px;min-width:96px}.qvol input{flex:1;min-width:0;margin:0}.qvol output{font-size:12px;width:34px;text-align:right}
+#quick #qStop,#quick #qFind,#quick #qLock{width:40px;font-size:16px}
+#qLock[aria-pressed=true]{background:#ff9a2e;color:#160b00}
+body.locked nav button:not([aria-selected=true]),body.locked #edit{opacity:.25}
+body:not(.playing) #quick{display:none}
+@media(orientation:landscape) and (max-height:520px){#quick{flex-wrap:nowrap;gap:4px}#qLayers{grid-template-columns:repeat(4,minmax(30px,1fr));gap:3px;flex:2 1 132px}
+ .qstep{gap:0}.qstep>span{width:19px;font-size:9px}#quick .qstep button{min-width:28px;width:28px}#quick .qstep .val{min-width:24px;width:24px}
+ .qvol{flex:1 1 76px;min-width:64px;flex-direction:column;justify-content:center;gap:0}.qvol input{width:100%;flex:none}.qvol output{width:auto;text-align:center;font-size:10px;line-height:1}
+ #quick #qStop,#quick #qFind,#quick #qLock{width:34px;min-width:34px}}
+
+/* ===== theme: black-red velvet ===== */
+body.velvet{--ink:#fff5f5;--dim:#c49a9e;--card:#1b0c0f;--edge:#ff2a3626;--edge2:#7d2a3166;--line:#ff2a3622}
+html:has(body.velvet),body.velvet,body.velvet .stage,body.velvet nav{background:#0f0708!important;color:#fff5f5}
+body.velvet::before,body.velvet::after,body.velvet #viz{display:none!important}
+body.velvet .lcd,body.velvet button:not(.pad):not([aria-pressed=true]):not([aria-selected=true]):not(.main):not(.val),body.velvet select{background:#1f0d10;border-color:transparent;border-radius:14px}
+body.velvet nav button{background:transparent!important;border-radius:0!important}
+body.velvet nav button[aria-selected=true]{background:#ff2a361c!important}
+body.velvet .pads .pad{--c:#ff2a36!important;background:radial-gradient(120% 100% at 30% 0,#4a161c,#1c090c 70%)!important;border-radius:18px!important;border:0!important;box-shadow:0 4px 12px #0009!important;color:#fff5f5}
+body.velvet .pad::after{display:none!important}
+body.velvet .pads .pad.on,body.velvet .pads .pad[aria-pressed=true]{background:radial-gradient(120% 100% at 30% 0,#ff5a64,#a50a15 75%)!important;box-shadow:0 0 14px #ff2a3688!important}
+body.velvet .pad.on *,body.velvet .pad[aria-pressed=true] *{color:#fff!important}
+body.velvet .pad.ghost{box-shadow:0 0 0 2px #ff2a36,0 16px 30px #000c!important}
 </style>
 </head>
 <body>
@@ -292,7 +325,12 @@ nav button[aria-selected=true] svg{filter:drop-shadow(0 0 3px var(--acc))}
     <button id="grab" aria-pressed="false">เก็บเสียงจากเครื่อง</button>
    </div>
    <p id="grabMsg" class="ok" hidden>เรียก Favorite หรือเสียงที่ต้องการบนคีย์บอร์ด แล้วแตะปุ่มที่จะเก็บ ทำต่อเนื่องได้เลย</p>
-   <div class="pads" id="pads"></div>
+   <div id="quick" role="group" aria-label="ปรับด่วน"><div id="qLayers" role="group" aria-label="เลเยอร์"></div>
+ <div class="qstep"><span>อ็อก เทฟ</span><button type="button" id="qOctD" aria-label="อ็อกเทฟลง">−</button><button type="button" class="val" id="qOct" aria-label="อ็อกเทฟ กดเพื่อรีเซ็ต">0</button><button type="button" id="qOctU" aria-label="อ็อกเทฟขึ้น">+</button></div>
+ <div class="qstep"><span>คีย์</span><button type="button" id="qKeyD" aria-label="คีย์ลง">−</button><button type="button" class="val" id="qKey" aria-label="คีย์ กดเพื่อรีเซ็ต">0</button><button type="button" id="qKeyU" aria-label="คีย์ขึ้น">+</button></div>
+ <label class="qvol"><input type="range" id="qVol" min="0" max="127" value="100" aria-label="ความดัง"><output id="qVolOut">100%</output></label>
+ <button type="button" id="qStop" aria-label="หยุดเสียงค้าง">■</button><button type="button" id="qFind" aria-label="ค้นหาเสียง">🔍</button><button type="button" id="qLock" aria-pressed="false" aria-label="ล็อกหน้าจอ">🔓</button></div>
+ <div class="pads" id="pads"></div>
   </section>
   <section id="tTone" hidden>
    <div class="panel">
