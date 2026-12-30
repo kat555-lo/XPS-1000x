@@ -791,7 +791,7 @@ addEventListener('resize',fitScreen);addEventListener('orientationchange',()=>se
 const calm=()=>document.body.classList.contains('calm')||matchMedia('(prefers-reduced-motion:reduce)').matches;
 const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
 /* colour themes */
-const THEMES=[['ดำแดงกำมะหยี่','#ff2a36','#7d1620'],['ฟ้านีออน','#3df3ff','#8b5cff'],['ม่วงชมพู','#ff6ad5','#7b5cff'],['เขียวเลเซอร์','#5dffa8','#00c2ff'],['ส้มไฟ','#ffb03a','#ff3d6e'],['ทองดำ','#ffd60a','#ff8a1f']];
+const THEMES=[['ดำแดงนูนยุบ','#ff2a36','#7d1620'],['ฟ้านีออน','#3df3ff','#8b5cff'],['ม่วงชมพู','#ff6ad5','#7b5cff'],['เขียวเลเซอร์','#5dffa8','#00c2ff'],['ส้มไฟ','#ffb03a','#ff3d6e'],['ทองดำ','#ffd60a','#ff8a1f']];
 function setTheme(i){if(!THEMES[i])i=0;const t=THEMES[i],s=document.documentElement.style;s.setProperty('--acc',t[1]);s.setProperty('--vio',t[2]);pref('xps10look',i);document.body.classList.toggle('velvet',i===0);
  [...$('themes').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));}
 THEMES.forEach(([n,a,b],i)=>{const x=document.createElement('button');x.type='button';x.textContent=n;x.style.setProperty('--a',a);x.style.setProperty('--b',b);x.onclick=()=>setTheme(i);$('themes').append(x);});
@@ -987,3 +987,28 @@ $('qFind').onclick=()=>openPicker(s=>{const t=identify(s.msb,s.lsb,s.pc);
  b.onclick=e=>{if(held===-1){held=0;return;}if(!document.body.classList.contains('locked'))set(true);else if(e.detail===0)set(false);else toast('กดค้างเพื่อปลดล็อก');};
  b.addEventListener('contextmenu',e=>e.preventDefault());}
 paintQuick();setTimeout(fitPads,500);
+
+/* ===================== backup to a file: cards, favourites, effect values, scanned sound names ===================== */
+function backupData(){return JSON.stringify({app:'xps-1000X',v:1,date:new Date().toISOString(),data:S,fav:[...favs],fx,lib:bank2,recent});}
+$('fileSave').onclick=async()=>{
+ const d=new Date(),two=n=>String(n).padStart(2,'0'),name=`xps-1000X-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}.json`;
+ const msg=t=>$('bkMsg').textContent=t,text=backupData();
+ try{const f=new File([text],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});msg('ส่งไฟล์ออกแล้ว ถ้าเลือก "บันทึกไปยังไฟล์" จะอยู่ในแอปไฟล์');return;}}
+ catch(e){if(e.name==='AbortError'){msg('ยกเลิกแล้ว');return;}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ msg('สั่งดาวน์โหลด '+name+' แล้ว ถ้าไม่เห็นไฟล์ ให้ใช้ "สร้างและคัดลอก" แทน');};
+$('fileOpen').onclick=()=>$('filePick').click();
+function restore(o){
+ const d=clean(o.data);
+ ask('แทนที่ข้อมูลในเครื่องนี้ด้วยไฟล์สำรองใช่ไหม',null,()=>{
+  S=d;cur=null;save();
+  if(Array.isArray(o.fav)){favs=new Set(o.fav.filter(x=>typeof x==='string'));pref(FKEY,JSON.stringify([...favs]));}
+  if(o.fx){for(const k of['base','mine'])for(const[t,v]of Object.entries(o.fx[k]||{}))if(fxOk(v))fx[k][t]=v;fxSave();fxInfo();}
+  if(Array.isArray(o.lib)&&o.lib.length){bank2=o.lib.slice(0,TOTAL).map(x=>Array.isArray(x)?[String(x[0]).slice(0,16),x[1]|0]:null);pref(CKEY,JSON.stringify(bank2));}
+  if(Array.isArray(o.recent)){recent=o.recent.filter(x=>typeof x==='string').slice(0,30);pref(RKEY,JSON.stringify(recent));}
+  $('ch').value=S.ch;drawPages();$('bkMsg').textContent='กู้คืนจากไฟล์แล้ว';});
+}
+$('filePick').onchange=async()=>{const f=$('filePick').files[0];$('filePick').value='';if(!f)return;
+ try{if(f.size>3e6)throw Error('big');const o=JSON.parse(await f.text());restore(o&&o.app?o:{data:o});}
+ catch(e){$('bkMsg').textContent='ไฟล์นี้ไม่ใช่ข้อมูลสำรองของแอป';}};
