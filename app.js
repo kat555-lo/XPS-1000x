@@ -201,9 +201,7 @@ function setGrab(v){grabbing=v;$('grab').setAttribute('aria-pressed',v);$('grabM
 function drawPads(){
  const box=$('pads');
  if(box.children.length!==16){box.textContent='';for(let i=0;i<16;i++){const b=document.createElement('button');b.className='pad';for(const c of['k','t','q']){const x=document.createElement('span');x.className=c;b.append(x);}
-  let viaP=0;
-  b.addEventListener('pointerdown',e=>{if(e.button||editing)return;viaP=Date.now();press(i);});
-  b.addEventListener('click',()=>{if(Date.now()-viaP<900&&!editing)return;press(i);});
+  b.addEventListener('click',e=>{if(e.detail===0)press(i);}); // keyboard only; touch is handled by the swipe code
   box.append(b);}}
  S.pages[S.page].pads.forEach((p,i)=>{const b=box.children[i];b.style.setProperty('--c',COLORS[p.c]);b.children[0].textContent=String(i+1).padStart(2,'0')+' · '+p.num+(p.tone||p.ed||p.rx?' •':'');b.children[1].textContent=p.name;b.children[2].textContent={uperf:'User Performance',pperf:'Preset Performance',upatch:'User Patch'}[p.type]||'Patch';
   const on=!!cur&&cur.page===S.page&&cur.i===i&&!editing;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
@@ -784,8 +782,6 @@ try{const v=localStorage.getItem(NKEY);if(v)$('notch').value=v;}catch(e){}
 if(!$('notch').value)$('notch').value='auto';
 $('notch').onchange=()=>{try{localStorage.setItem(NKEY,$('notch').value);}catch(e){}fitScreen();};
 addEventListener('resize',fitScreen);addEventListener('orientationchange',()=>setTimeout(fitScreen,250));fitScreen();
-/* a flash on the pad that was just hit */
-$('pads').addEventListener('pointerdown',e=>{const b=e.target.closest('.pad');if(!b)return;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');});
 
 /* ===================== extras: looks and feel ===================== */
 const calm=()=>document.body.classList.contains('calm')||matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -823,26 +819,39 @@ function drawViz(){
  for(let i=0;i<61;i++){const down=held.has(i+36);if(!down)bars[i]*=.9;if(bars[i]>.02){live=true;const y=bars[i]*h;g.fillRect(i*step,h-y,Math.max(2,step-2),y);}else bars[i]=0;}
  if(live)requestAnimationFrame(drawViz);else{drawing=false;g.clearRect(0,0,w,h);}
 }
-/* touch: ripple, sparks and a short buzz where the phone allows it */
-function burst(x,y,colour){
- if(calm())return;
- const make=cls=>{const e=document.createElement('i');e.className=cls;e.style.left=x+'px';e.style.top=y+'px';e.style.setProperty('--c',colour);document.body.append(e);return e;};
- const r=make('ripple');r.animate([{transform:'scale(.4)',opacity:1},{transform:'scale(7)',opacity:0}],{duration:450,easing:'ease-out'}).onfinish=()=>r.remove();
- for(let i=0;i<12;i++){const s=make('spark'),a=i/12*Math.PI*2+Math.random()*.5,d=40+Math.random()*55;
-  s.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(0)`,opacity:0}],{duration:420+Math.random()*260,easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>s.remove();}
+/* touch: one small ring where the finger was, and a short buzz where the phone allows it */
+function ring(x,y){
+ if(calm())return;const e=document.createElement('i');e.className='ripple';e.style.left=x+'px';e.style.top=y+'px';document.body.append(e);
+ e.animate([{transform:'scale(.5)',opacity:1},{transform:'scale(1.6)',opacity:0}],{duration:280,easing:'ease-out'}).onfinish=()=>e.remove();
 }
-document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.pad,#fxGrid button,.snd .pick,#lParts button');if(!b||b.closest('.editing'))return;
- burst(e.clientX,e.clientY,getComputedStyle(b).getPropertyValue('--c').trim()||'var(--acc)');if(navigator.vibrate)navigator.vibrate(12);},true);
-/* shine layer on every pad */
-const addShine=()=>document.querySelectorAll('#pads .pad').forEach((b,i)=>{b.style.setProperty('--i',i);if(!b.querySelector('.shine')){const s=document.createElement('i');s.className='shine';b.append(s);}});
+const buzz=()=>{if(navigator.vibrate)navigator.vibrate(12);};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#fxGrid button,.snd .pick,#lParts button');if(b){ring(e.clientX,e.clientY);buzz();}},true);
+/* order of the pads, for the slide-in */
+const addShine=()=>document.querySelectorAll('#pads .pad').forEach((b,i)=>b.style.setProperty('--i',i));
 /* page changes slide in; swipe the screen at the top to change page */
 let slideTimer;
 function slide(dir){const p=$('pads');p.classList.remove('in-l','in-r');void p.offsetWidth;p.classList.add(dir>0?'in-r':'in-l');clearTimeout(slideTimer);slideTimer=setTimeout(()=>p.classList.remove('in-l','in-r'),700);}
 const turn=d=>{goPage(S.page+d);slide(d);};
 $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);$('page').onchange=e=>{const n=+e.target.value,d=n<S.page?-1:1;goPage(n);slide(d);};
-{let x=null;const l=document.querySelector('.lcd');l.style.touchAction='pan-y';
- l.addEventListener('pointerdown',e=>x=e.clientX);l.addEventListener('pointerup',e=>{if(x!==null&&Math.abs(e.clientX-x)>50&&!$('tPlay').hidden)turn(e.clientX<x?1:-1);x=null;});}
-new MutationObserver(()=>{const l=document.querySelector('.lcd');l.classList.remove('flash');void l.offsetWidth;l.classList.add('flash');}).observe($('lcd'),{childList:true});
+{let t=null;const box=$('pads');
+ const end=()=>{t=null;box.style.transform='';};
+ const start=e=>{if(e.button||!e.isPrimary||$('tPlay').hidden||e.target.closest('select,#conn'))return;t={x:e.clientX,y:e.clientY,id:e.pointerId,pad:e.target.closest('.pad'),swipe:false};};
+ const move=e=>{if(!t||e.pointerId!==t.id)return;const dx=e.clientX-t.x,dy=e.clientY-t.y;
+  if(!t.swipe&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.2)t.swipe=true;
+  if(t.swipe)box.style.transform=`translateX(${Math.max(-70,Math.min(70,dx*.5))}px)`;else if(Math.abs(dy)>14)t=null;};
+ const up=e=>{if(!t||e.pointerId!==t.id)return;const{x,y,pad,swipe}=t,dx=e.clientX-x,dy=e.clientY-y;end();
+  if(swipe){if(Math.abs(dx)>45&&S.pages.length>1)turn(dx<0?1:-1);return;}
+  if(pad&&Math.abs(dx)<=14&&Math.abs(dy)<=14){const i=[...box.children].indexOf(pad);press(i);if(!editing){ring(e.clientX,e.clientY);buzz();pad.classList.remove('hit');void pad.offsetWidth;pad.classList.add('hit');}}};
+ for(const el of[$('tPlay'),document.querySelector('.lcd')])el.addEventListener('pointerdown',start);
+ addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',e=>{if(t&&e.pointerId===t.id)end();});}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{const s=$({play:'tPlay',layer:'tLayer',tone:'tTone',deep:'tDeep',link:'tLink'}[b.dataset.v]);s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter');setTimeout(()=>s.classList.remove('enter'),350);}));
 addShine();slide(1);
 setTimeout(()=>$('boot').remove(),1300);
+
+/* sideways: move the page controls up beside the screen so the pads get the height */
+{const bar=$('page').closest('.row'),home=bar.parentElement,next=bar.nextElementSibling,land=matchMedia('(orientation:landscape) and (max-height:520px)'),stage=document.querySelector('.stage');
+ const place=()=>{const up=land.matches&&!$('tPlay').hidden;if(up){if(bar.parentElement!==stage)stage.append(bar);}else if(bar.parentElement!==home)home.insertBefore(bar,next);};
+ land.addEventListener('change',place);document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',place));place();}
+$('padH').value=pref('xps10padh')==='fit'?'fit':'tall';
+const padH=()=>document.body.classList.toggle('fit',$('padH').value==='fit');
+$('padH').onchange=()=>{pref('xps10padh',$('padH').value);padH();};padH();
