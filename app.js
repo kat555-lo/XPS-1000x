@@ -206,9 +206,13 @@ function drawPads(){
  S.pages[S.page].pads.forEach((p,i)=>{const b=box.children[i];b.style.setProperty('--c',COLORS[p.c]);b.children[0].textContent=String(i+1).padStart(2,'0')+' · '+p.num+(p.tone||p.ed||p.rx?' •':'');b.children[1].textContent=p.name;b.children[2].textContent={uperf:'User Performance',pperf:'Preset Performance',upatch:'User Patch'}[p.type]||'Patch';
   const on=!!cur&&cur.page===S.page&&cur.i===i&&!editing;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
  box.classList.toggle('editing',editing);
+ if(typeof showView==='function'&&document.readyState)try{showView();}catch(e){}
 }
-function drawPages(){const s=$('page');s.textContent='';S.pages.forEach((p,i)=>s.add(new Option((i+1)+'. '+p.name,i)));s.value=S.page;drawPads();}
-function goPage(n){S.page=(n+S.pages.length)%S.pages.length;save();drawPages();}
+const PER=[16,12,9,8,6,4];let view=0;
+try{const n=localStorage.getItem('xps10per');if(n)$('perBank').value=n;}catch(e){}
+function drawPages(){const s=$('page');s.textContent='';const c=Math.ceil(16/(PER.includes(+$('perBank').value)?+$('perBank').value:16));if(view>=c)view=0;
+ S.pages.forEach((p,i)=>{for(let v=0;v<c;v++)s.add(new Option((i*c+v+1)+'. '+p.name+(c>1?` (${v+1}/${c})`:''),i+':'+v));});s.value=S.page+':'+view;drawPads();}
+function goPage(n,v){S.page=(n+S.pages.length)%S.pages.length;view=v||0;save();drawPages();}
 const disp=(k,mid,v)=>k==='pan'?(v===64?'กลาง':v<64?'L'+(64-v):'R'+(v-64)):mid?(v>64?'+':'')+(v-64):v;
 function drawTone(){for(const[k,,,mid]of CC){$('s_'+k).value=tone[k];$('o_'+k).textContent=disp(k,mid,tone[k]);}}
 for(const[k,label,cc,mid]of CC){
@@ -831,19 +835,8 @@ const addShine=()=>document.querySelectorAll('#pads .pad').forEach((b,i)=>b.styl
 /* page changes slide in; swipe the screen at the top to change page */
 let slideTimer;
 function slide(dir){const p=$('pads');p.classList.remove('in-l','in-r');void p.offsetWidth;p.classList.add(dir>0?'in-r':'in-l');clearTimeout(slideTimer);slideTimer=setTimeout(()=>p.classList.remove('in-l','in-r'),700);}
-const turn=d=>{goPage(S.page+d);slide(d);};
-$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);$('page').onchange=e=>{const n=+e.target.value,d=n<S.page?-1:1;goPage(n);slide(d);};
-{let t=null;const box=$('pads');
- const end=()=>{t=null;box.style.transform='';};
- const start=e=>{if(e.button||!e.isPrimary||$('tPlay').hidden||e.target.closest('select,#conn'))return;t={x:e.clientX,y:e.clientY,id:e.pointerId,pad:e.target.closest('.pad'),swipe:false};};
- const move=e=>{if(!t||e.pointerId!==t.id)return;const dx=e.clientX-t.x,dy=e.clientY-t.y;
-  if(!t.swipe&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.2)t.swipe=true;
-  if(t.swipe)box.style.transform=`translateX(${Math.max(-70,Math.min(70,dx*.5))}px)`;else if(Math.abs(dy)>14)t=null;};
- const up=e=>{if(!t||e.pointerId!==t.id)return;const{x,y,pad,swipe}=t,dx=e.clientX-x,dy=e.clientY-y;end();
-  if(swipe){if(Math.abs(dx)>45&&S.pages.length>1)turn(dx<0?1:-1);return;}
-  if(pad&&Math.abs(dx)<=14&&Math.abs(dy)<=14){const i=[...box.children].indexOf(pad);press(i);if(!editing){ring(e.clientX,e.clientY);buzz();pad.classList.remove('hit');void pad.offsetWidth;pad.classList.add('hit');}}};
- for(const el of[$('tPlay'),document.querySelector('.lcd')])el.addEventListener('pointerdown',start);
- addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',e=>{if(t&&e.pointerId===t.id)end();});}
+$('prev').onclick=()=>turnView(-1);$('next').onclick=()=>turnView(1);
+$('page').onchange=e=>{const[p,v]=e.target.value.split(':').map(Number),d=p*10+v<S.page*10+view?-1:1;goPage(p,v);slide(d);};
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{const s=$({play:'tPlay',layer:'tLayer',tone:'tTone',deep:'tDeep',link:'tLink'}[b.dataset.v]);s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter');setTimeout(()=>s.classList.remove('enter'),350);}));
 addShine();slide(1);
 setTimeout(()=>$('boot').remove(),1300);
@@ -852,6 +845,66 @@ setTimeout(()=>$('boot').remove(),1300);
 {const bar=$('page').closest('.row'),home=bar.parentElement,next=bar.nextElementSibling,land=matchMedia('(orientation:landscape) and (max-height:520px)'),stage=document.querySelector('.stage');
  const place=()=>{const up=land.matches&&!$('tPlay').hidden;if(up){if(bar.parentElement!==stage)stage.append(bar);}else if(bar.parentElement!==home)home.insertBefore(bar,next);};
  land.addEventListener('change',place);document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',place));place();}
-$('padH').value=pref('xps10padh')==='fit'?'fit':'tall';
-const padH=()=>document.body.classList.toggle('fit',$('padH').value==='fit');
-$('padH').onchange=()=>{pref('xps10padh',$('padH').value);padH();};padH();
+
+/* ===================== the deck: cards per bank, always fits the screen, drag to swap ===================== */
+/* A saved page keeps its 16 sounds. Showing fewer per bank only splits it into 1/2, 2/2 …, so nothing is ever lost. */
+function per(){const n=+$('perBank').value;return PER.includes(n)?n:16;}
+const chunks=()=>Math.ceil(16/per());
+const views=()=>S.pages.length*chunks();
+function fitPads(){
+ const box=$('pads'),playing=!$('tPlay').hidden;document.body.classList.toggle('playing',playing);
+ if(!playing||!box.children.length)return;
+ const wide=innerWidth>innerHeight,n=per(),cols=wide?{4:2,6:3,8:4,9:3,12:4,16:4}[n]:(n===9?3:2),rows=Math.ceil(n/cols);
+ box.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;box.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;
+ const root=getComputedStyle(document.documentElement),safe=parseFloat(root.getPropertyValue('--safe-b'))||0,nav=document.querySelector('nav');
+ const under=wide&&innerHeight<=520?Math.max(8,safe)+3:(getComputedStyle(nav).position==='fixed'?nav.offsetHeight:8)+10;
+ const h=Math.max(rows*38,Math.floor(innerHeight-(box.getBoundingClientRect().top+scrollY)-under));
+ box.style.height=h+'px';box.classList.toggle('short',(h-(rows-1)*9)/rows<72);
+}
+function showView(){
+ const n=per();[...$('pads').children].forEach((b,i)=>{b.hidden=Math.floor(i/n)!==view;b.style.setProperty('--i',i%n);});fitPads();
+}
+function turnView(d){const v=view+d;if(v>=0&&v<chunks())goPage(S.page,v);else goPage(S.page+d,d>0?0:chunks()-1);slide(d);}
+/* drag a card onto another to swap them; hold it at the left or right edge to change bank */
+function swapPads(a,b){
+ const x=S.pages[a.p].pads,y=S.pages[b.p].pads,t=x[a.i];x[a.i]=y[b.i];y[b.i]=t;
+ if(cur){if(cur.page===a.p&&cur.i===a.i)cur={page:b.p,i:b.i};else if(cur.page===b.p&&cur.i===b.i)cur={page:a.p,i:a.i};}
+ save();drawPads();
+}
+let toastTimer;
+function toast(text,undo){
+ const t=$('toast');t.textContent='';const s=document.createElement('span');s.textContent=text;t.append(s);
+ if(undo){const b=document.createElement('button');b.type='button';b.textContent='เลิกทำ';b.onclick=()=>{undo();t.hidden=true;};t.append(b);}
+ t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,undo?4000:1200);
+}
+{let t=null;const box=$('pads');
+ const clear=()=>{if(!t)return;clearTimeout(t.hold);clearTimeout(t.edge);box.style.transform='';if(t.ghost)t.ghost.remove();if(t.pad)t.pad.classList.remove('down','lifted');box.querySelectorAll('.target').forEach(b=>b.classList.remove('target'));t=null;};
+ const lift=()=>{if(!t||!t.pad)return;const r=t.pad.getBoundingClientRect();t.drag=true;t.from={p:S.page,i:[...box.children].indexOf(t.pad)};
+  const g=t.pad.cloneNode(true);g.classList.add('ghost');g.classList.remove('down');g.style.cssText+=`;width:${r.width}px;height:${r.height}px;left:${r.left}px;top:${r.top}px`;document.body.append(g);
+  t.ghost=g;t.off={x:t.x-r.left,y:t.y-r.top};t.pad.classList.remove('down');t.pad.classList.add('lifted');buzz();};
+ const under=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.closest('#pads .pad');};
+ const start=e=>{if(e.button||!e.isPrimary||$('tPlay').hidden||e.target.closest('select,#conn,.stage>.row,#tPlay>.row,#pageTools'))return;clear();
+  t={x:e.clientX,y:e.clientY,id:e.pointerId,pad:e.target.closest('.pad'),swipe:false,drag:false};
+  if(t.pad){t.pad.classList.add('down');t.hold=setTimeout(lift,380);}};
+ const move=e=>{if(!t||e.pointerId!==t.id)return;const dx=e.clientX-t.x,dy=e.clientY-t.y;
+  if(t.drag){t.ghost.style.left=e.clientX-t.off.x+'px';t.ghost.style.top=e.clientY-t.off.y+'px';
+   box.querySelectorAll('.target').forEach(b=>b.classList.remove('target'));const to=under(e);if(to&&to!==t.pad)to.classList.add('target');
+   const side=e.clientX>innerWidth-44?1:e.clientX<box.getBoundingClientRect().left+28?-1:0;
+   if(side!==t.side){clearTimeout(t.edge);t.side=side;if(side&&views()>1){const again=()=>{turnView(side);t.edge=setTimeout(again,900);};t.edge=setTimeout(again,550);}}
+   return;}
+  if(Math.abs(dx)>10||Math.abs(dy)>10){clearTimeout(t.hold);if(t.pad)t.pad.classList.remove('down');}
+  if(!t.swipe&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.2)t.swipe=true;
+  if(t.swipe)box.style.transform=`translateX(${Math.max(-70,Math.min(70,dx*.5))}px)`;};
+ const up=e=>{if(!t||e.pointerId!==t.id)return;const{x,y,pad,swipe,drag,from}=t,dx=e.clientX-x,dy=e.clientY-y,to=drag?under(e):null;clear();
+  if(drag){if(!to)return;const dest={p:S.page,i:[...box.children].indexOf(to)};if(dest.p===from.p&&dest.i===from.i)return;swapPads(from,dest);toast('สลับการ์ดแล้ว',()=>swapPads(from,dest));return;}
+  if(swipe){if(Math.abs(dx)>45&&views()>1)turnView(dx<0?1:-1);return;}
+  if(pad&&Math.abs(dx)<=14&&Math.abs(dy)<=14){const i=[...box.children].indexOf(pad);press(i);if(!editing){ring(e.clientX,e.clientY);buzz();pad.classList.remove('hit');void pad.offsetWidth;pad.classList.add('hit');}}};
+ for(const el of[$('tPlay'),document.querySelector('.lcd')])el.addEventListener('pointerdown',start);
+ addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',e=>{if(t&&e.pointerId===t.id)clear();});
+ $('tPlay').addEventListener('contextmenu',e=>e.preventDefault());}
+$('perBank').onchange=()=>{pref('xps10per',$('perBank').value);view=0;drawPages();toast(chunks()>1?`แบ่งเป็น ${views()} แบงค์ แบงค์ละไม่เกิน ${per()} เสียง`:'แบงค์ละ 16 เสียง');};
+for(const ev of['resize','orientationchange'])addEventListener(ev,()=>setTimeout(fitPads,ev==='resize'?0:320));
+if(window.visualViewport)visualViewport.addEventListener('resize',fitPads);
+document.querySelectorAll('nav button,#edit,#grab,#notch').forEach(b=>b.addEventListener(b.id==='notch'?'change':'click',()=>requestAnimationFrame(fitPads)));
+new ResizeObserver(()=>fitPads()).observe(document.querySelector('.stage'));
+drawPages();setTimeout(fitPads,400);
