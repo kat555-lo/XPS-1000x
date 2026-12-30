@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>xps-1000X</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--page:#05070b;--card:#0f141d;--metal:#171e2a;--edge:#222b3a;--edge2:#303b4f;--ink:#eef3fb;--dim:#8694ab;--line:#222b3a;--acc:#22d3ee;--hot:#ff8a1f;--on:#031318;--red:#ff5468;--ok:#4ade80;--display:"Chakra Petch","IBM Plex Sans Thai",system-ui,sans-serif;--tabs:66px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#101a2a 0,var(--page) 60%) fixed,var(--page);color:var(--ink);font:16px/1.45 "IBM Plex Sans Thai","Chakra Petch","Leelawadee UI",system-ui,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:linear-gradient(#1d2635,#151b26);border:1px solid var(--edge2);border-radius:10px;min-height:46px;padding:6px 14px;font-weight:600;font-size:14px;cursor:pointer;touch-action:manipulation;transition:transform .08s,filter .12s}
+button:active{transform:scale(.96);filter:brightness(1.35)}
+button.main{background:linear-gradient(#4fe0f5,#16bcd8);border-color:#7ae9f8;color:var(--on);font-weight:700}
+button[aria-pressed=true]{background:linear-gradient(#ffa24a,#f57a0a);border-color:#ffbd7d;color:#1d0d00}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select,textarea{background:#080b11;border:1px solid var(--edge2);border-radius:10px;min-height:46px;padding:6px 12px;width:100%;font-size:16px}
+/* screen header */
+.stage{position:sticky;top:0;z-index:20;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));background:#05070bf2;border-bottom:1px solid var(--edge)}
+.top{display:flex;align-items:center;gap:8px;max-width:1060px;margin:auto}
+.top h1{font:700 14px var(--display);letter-spacing:.14em;margin:0;flex:1;white-space:nowrap}.top h1 i{font-style:normal;color:var(--hot)}
+.top button{min-height:34px;font-size:12px;border-radius:99px;padding:2px 14px}
+.lcd{position:relative;max-width:1060px;margin:6px auto 0;border:1px solid #2b4a63;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,#0d2233,#081018 70%);box-shadow:inset 0 0 24px #000a}
+.lcd small{display:block;font:600 11px var(--display);letter-spacing:.06em;color:#9fd9e8;background:#12334a;padding:2px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcd b{display:block;font:700 clamp(1.3rem,6.4vw,1.9rem)/1.3 var(--display);padding:4px 12px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{max-width:1080px;margin:auto;padding:10px max(10px,env(safe-area-inset-right)) calc(var(--tabs) + 24px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+/* bottom tabs */
+nav{position:fixed;z-index:30;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#0a0e15f7;border-top:1px solid var(--edge2);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+nav button{background:none;border:0;border-top:3px solid transparent;border-radius:0;min-height:var(--tabs);padding:6px 0 4px;color:var(--dim);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected=true]{color:var(--acc);border-top-color:var(--acc);background:linear-gradient(#22d3ee24,#0000)}
+.row{display:flex;gap:8px;align-items:center;margin:10px 0}.row .grow{flex:1;min-width:0}
+/* scene tiles */
+.pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pad{--c:var(--acc);min-height:104px;padding:0;border-radius:9px;text-align:left;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:linear-gradient(#141b27,#0d121a);border:1px solid #263143}
+.pad .k{font:700 11px var(--display);letter-spacing:.06em;color:#05070b;background:var(--c);padding:3px 9px;white-space:nowrap;overflow:hidden}
+.pad .t{margin:auto 0;padding:5px 9px;font:700 clamp(17px,5vw,22px)/1.25 var(--display);overflow-wrap:anywhere}
+.pad .q{font:600 11px var(--display);color:var(--dim);padding:0 9px 6px}
+.pad.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 0 18px color-mix(in srgb,var(--c) 55%,#0000);background:color-mix(in srgb,var(--c) 24%,#0d121a)}
+.pad[aria-pressed=true]{color:var(--ink);border-color:var(--c);background:color-mix(in srgb,var(--c) 24%,#0d121a)}
+.editing .pad{border-style:dashed}
+/* panels */
+.panel,details.card{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:12px}
+details.card{margin-top:10px;padding-block:2px}details.card[open]{padding-bottom:14px}
+h2{font:700 15px var(--display);letter-spacing:.06em;margin:0 0 8px;color:var(--acc)}
+/* faders: label and value on top, full width track below */
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l o" "r r";column-gap:10px;align-items:end;padding:6px 0 2px;font-size:14px}
+.sl label{grid-area:l;color:var(--dim)}.sl output{grid-area:o;font:700 17px var(--display);font-variant-numeric:tabular-nums}.sl input{grid-area:r}
+input[type=range]{-webkit-appearance:none;appearance:none;padding:0;border:0;background:transparent;min-height:40px;height:40px;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--acc) var(--p,0%),#1c2534 var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:30px;margin-top:-10px;border-radius:6px;border:1px solid #fff8;background:linear-gradient(#f4f8ff,#aab6ca);box-shadow:0 2px 6px #000a}
+input[type=range]::-moz-range-track{height:10px;border-radius:9px;background:#1c2534}input[type=range]::-moz-range-progress{height:10px;border-radius:9px;background:var(--acc)}
+input[type=range]::-moz-range-thumb{width:22px;height:30px;border-radius:6px;background:#dbe3f0}
+.dim{color:var(--dim);font-size:13px}.ok{color:var(--ok)}.bad{color:var(--red)}
+.stack>*+*{margin-top:10px}
+label.f{display:block;font-size:13px;color:var(--dim);margin-top:8px}label.f>*{color:var(--ink);margin-top:4px}
+.wrapb{display:flex;flex-wrap:wrap;gap:8px}.wrapb>button{flex:1 1 auto}
+#log{background:#000;color:#7fe7b0;border-radius:10px;padding:10px;height:180px;overflow:auto;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+/* sheets */
+dialog{background:#0c111a;color:var(--ink);border:1px solid var(--edge2);border-radius:18px;width:min(560px,100vw);max-width:100vw;max-height:calc(100dvh - 24px);padding:16px 14px calc(16px + env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#000c}
+@media(max-width:619px){dialog{margin:auto 0 0;border-radius:18px 18px 0 0;border-width:1px 0 0}}
+.sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{width:46px;padding:0;background:var(--c);border:0}.sw button[aria-pressed=true]{background:var(--c);box-shadow:0 0 0 3px #0c111a,0 0 0 5px var(--ink)}
+summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font:700 14px var(--display);letter-spacing:.04em;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--acc);font-size:22px}details[open]>summary::after{content:"–"}
+.bar{display:block;min-height:36px;padding:2px 12px;margin:5px 0;background:var(--c);border:2px solid var(--c);color:#070a10;font-size:13px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:7px}
+.bar[aria-pressed=true]{background:var(--c);color:#070a10;border-color:#fff;box-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,#0000)}
+#lKeys{display:flex;height:42px;margin-top:6px;border:1px solid #000;border-radius:0 0 6px 6px;overflow:hidden}#lKeys i{flex:1;background:#eef2f8;border-right:1px solid #99a}#lKeys i.b{background:#0a0c10}
+#lParts{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}#lParts button{padding:0;border-radius:7px;color:var(--dim);font-family:var(--display)}
+#lParts .lit{border-bottom:4px solid var(--c);color:var(--ink)}#lParts [aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#cats{display:flex;gap:6px;padding:3px;overflow-x:auto;scrollbar-width:none}#cats button{flex:none;min-height:40px;padding:4px 14px;font-size:13px;border-radius:99px}
+#libList,#fxGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.snd{display:flex;background:var(--metal);border:1px solid var(--edge2);border-radius:10px;overflow:hidden}.snd.on{outline:2px solid var(--hot)}
+.snd button{border:0;border-radius:0;background:transparent}.snd .pick{flex:1;min-width:0;text-align:left;padding:8px 4px 8px 12px;line-height:1.3;overflow-wrap:anywhere}.snd small{display:block;color:var(--dim);font-weight:400}.snd .star{padding:0;width:42px;flex:none;color:var(--hot);font-size:19px}
+#fxGrid button{display:flex;gap:8px;align-items:center;text-align:left;padding:6px 10px;line-height:1.25;min-height:52px}#fxGrid b{font:700 13px var(--display);color:var(--acc);min-width:22px}#fxGrid h3{grid-column:1/-1;margin:8px 0 0;font:700 12px var(--display);letter-spacing:.1em;color:var(--hot)}
+#fxGrid button[aria-pressed=true] b{color:#1d0d00}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#080b11;border:1px solid var(--edge2);border-radius:12px;padding:3px;margin-bottom:10px}.seg button{border:0;background:none;color:var(--dim)}.seg button[aria-selected=true]{background:var(--acc);color:var(--on)}
+.ck{display:flex;gap:10px;align-items:center;font-size:14px}.ck input{width:22px;min-height:22px;flex:none;accent-color:var(--acc)}
+progress{width:100%;accent-color:var(--acc)}
+.stepper{display:grid;grid-template-columns:minmax(0,1fr) 46px 84px 46px;gap:6px;align-items:center;margin-top:8px;font-size:14px;color:var(--dim)}.stepper button{padding:0;font-size:20px}.stepper input{text-align:center;padding:4px;color:var(--ink)}
+@media(min-width:620px){.pads{grid-template-columns:repeat(4,minmax(0,1fr))}#libList,#fxGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:500px){:root{--tabs:50px}.stage{position:static}nav svg{display:none}}
+@media(min-width:860px) and (min-height:521px){
+ nav{position:static;max-width:1060px;margin:0 auto 10px;border:1px solid var(--edge2);border-radius:12px;overflow:hidden;grid-template-columns:repeat(4,1fr)}nav button{flex-direction:row;gap:8px;min-height:48px;font-size:14px}
+ .wrap{padding-bottom:30px}.stage{position:static;border:0;background:none}
+ .duo{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:16px;align-items:start}
+ #tPlay,#tTone{display:block!important}#navTone{display:none}
+ .view-link #tPlay,.view-link #tTone{display:none!important}
+ .lay{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.lay>*{margin:0!important}
+}
+/* phone held sideways: the main layout */
+@media(orientation:landscape) and (max-height:520px){
+ :root{--rail:calc(68px + env(safe-area-inset-left));--head:52px}
+ body{padding-left:var(--rail)}
+ nav{position:fixed;top:0;bottom:0;left:0;right:auto;width:var(--rail);display:flex;flex-direction:column;margin:0;border:0;border-right:1px solid var(--edge2);border-radius:0;padding:0 0 env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-y:auto}
+ nav button{flex:1;min-height:44px;flex-direction:column;gap:2px;border:0;border-left:3px solid transparent;font-size:10px;padding:2px 0}
+ nav button[aria-selected=true]{border-left-color:var(--acc);background:linear-gradient(90deg,#22d3ee2e,#0000)}
+ nav svg{display:block;width:20px;height:20px}
+ .stage{position:sticky;display:flex;align-items:center;gap:8px;height:var(--head);padding:5px max(8px,env(safe-area-inset-right)) 5px 8px;background:#05070bf2;border-bottom:1px solid var(--edge)}
+ .top{margin:0;order:2;flex:none}.top h1{display:none}
+ .lcd{order:1;flex:1;min-width:0;margin:0;display:flex;align-items:stretch;height:40px}
+ .lcd small{display:flex;align-items:center;max-width:42%;padding:0 10px}.lcd b{font-size:1.3rem;line-height:40px;padding:0 12px;flex:1;min-width:0}
+ .wrap{padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) 8px;max-width:none}
+ .row{margin:6px 0}
+ #tPlay>.row{margin:0 0 6px}#tPlay>.row button,#tPlay>.row select{min-height:40px}
+ .pads{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .pad{min-height:max(54px,calc((100dvh - var(--head) - 46px - 16px - 18px)/4))}
+ .editing .pad{min-height:70px}
+ .pad .k{font-size:10px;padding:1px 8px}.pad .t{font-size:clamp(14px,2.2vw,19px);padding:2px 8px;line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pad .q{display:none}
+ .duo{display:block}
+ #sliders{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+ #tTone .panel{padding:8px 12px}#tTone h2{display:none}#tTone .sl{padding:0;font-size:13px}#tTone input[type=range]{height:34px;min-height:34px}#tTone .wrapb{margin-top:4px!important}#tTone button{min-height:38px}#toneMsg{margin:4px 0 0;font-size:12px}
+ #mBody .sl{padding:2px 0 0}
+ #mBody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;align-content:start}
+ #mBody:empty{display:none}
+ #mBody>div:last-child{grid-column:1/-1;order:-1}
+ #mBody>div:last-child .card>div{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:end}
+ #mBody>div:last-child .card>div>p,#mBody>div:last-child .card>div>.stepper{grid-column:1/-1}
+ #mBody summary{min-height:36px}
+ #pFx h2{display:none}.seg{margin-bottom:6px}#pFx>.panel{padding:8px 10px}#pFx .row{margin:0 0 6px}#pFx .row button,#pFx .row select,#fxOpen{min-height:40px}#mMsg{margin:4px 0 0}
+ #tLayer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-content:start}
+ #tLayer[hidden]{display:none}
+ #tLayer>*{grid-column:1/-1;margin:0}
+ #tLayer>.row{grid-column:1}#tLayer>#mgOpen{grid-column:2;width:auto!important}
+ #tLayer>.row button,#mgOpen{min-height:38px}#lMsg:empty{display:none}
+ #lParts button{min-height:40px}.bar{margin:3px 0}#lKeys{height:30px}
+ .lay{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.lay>*{margin:0!important}
+ #pFx>.panel:not([hidden]){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:16px;align-content:start;align-items:start}
+ #pFx>.panel>*{grid-column:1;min-width:0}#pFx>.panel>#mBody{grid-column:2;grid-row:1/span 40}
+ #mBody details.card{margin-top:0}
+ .seg{margin-bottom:8px}.seg button{min-height:36px}
+ dialog{width:min(900px,calc(100vw - 24px));max-height:calc(100dvh - 12px);margin:auto;border-radius:16px;border-width:1px;padding:12px}
+ #libList,#fxGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="stage">
+ <div class="top"><h1>xps-<i>1000X</i></h1><button id="conn">เชื่อมต่อ</button></div>
+ <div class="lcd" aria-live="polite"><small id="stat">ยังไม่ได้เชื่อมต่อ</small><b id="lcd">พร้อมเล่น</b></div>
+</header>
+<div class="wrap">
+ <nav role="tablist">
+  <button role="tab" data-v="play" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg><span>เล่น</span></button>
+  <button role="tab" data-v="layer" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg><span>เลเยอร์</span></button>
+  <button role="tab" data-v="tone" id="navTone" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18M2.5 15h5M9.5 8h5M16.5 13h5"/></svg><span>ปรับสด</span></button>
+  <button role="tab" data-v="deep" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2-7 4 14 3-10 2 3h4"/></svg><span>เอฟเฟกต์</span></button>
+  <button role="tab" data-v="link" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>ตั้งค่า</span></button>
+ </nav>
+ <div class="duo">
+  <section id="tPlay">
+   <div class="row" style="margin-top:0">
+    <button id="prev" aria-label="หน้าก่อนหน้า">◀</button>
+    <select id="page" class="grow" aria-label="เลือกหน้า"></select>
+    <button id="next" aria-label="หน้าถัดไป">▶</button>
+    <button id="edit" aria-pressed="false">แก้ปุ่ม</button>
+   </div>
+   <div class="wrapb" style="margin:10px 0" id="pageTools" hidden>
+    <button id="pName">ชื่อหน้า</button><button id="pAdd">เพิ่มหน้า</button><button id="pDel">ลบหน้า</button>
+    <button id="grab" aria-pressed="false">เก็บเสียงจากเครื่อง</button>
+   </div>
+   <p id="grabMsg" class="ok" hidden>เรียก Favorite หรือเสียงที่ต้องการบนคีย์บอร์ด แล้วแตะปุ่มที่จะเก็บ ทำต่อเนื่องได้เลย</p>
+   <div class="pads" id="pads"></div>
+  </section>
+  <section id="tTone" hidden>
+   <div class="panel">
+    <h2>แต่งเสียงสด</h2>
+    <div id="sliders"></div>
+    <div class="wrapb" style="margin-top:10px"><button class="main" id="saveTone">จำค่าไว้กับปุ่มนี้</button><button id="resetTone">คืนค่า</button></div>
+    <p class="dim" id="toneMsg" aria-live="polite">เลือกปุ่มเสียงก่อน แล้วเลื่อนปรับได้เลย</p>
+   </div>
+  </section>
+ </div>
+ <section id="tLayer" hidden>
+  <div class="row" style="margin-top:0"><strong class="grow" id="lName">เลเยอร์และแบ่งคีย์</strong><button id="lRead">อ่านจากเครื่อง</button></div>
+  <button id="mgOpen" style="width:100%">รวม 2 Performance เข้าด้วยกัน</button>
+  <p id="lMsg" class="dim" aria-live="polite"></p>
+  <button id="lPerf" class="main" hidden>เปลี่ยนเป็นโหมด Performance</button>
+  <div id="lBody" class="lay stack" hidden>
+   <div class="stack">
+    <div class="panel"><div id="lMap"></div><div id="lKeys" aria-hidden="true"></div></div>
+    <div id="lParts" role="group" aria-label="เลือกพาร์ต"></div>
+    <div class="wrapb"><button id="lAdd">เพิ่มเลเยอร์</button><button id="lDual">ซ้อน 1+2</button></div>
+    <div class="row"><label for="lSplit">แบ่งคีย์ที่</label><select id="lSplit" class="grow"></select><button id="lDo">แบ่ง 2 | 1</button></div>
+    <div class="wrapb"><button class="main" id="lSave">เก็บเป็นปุ่ม</button><button id="lUndo">คืนค่าเดิม</button></div>
+    <p id="lDirty" class="dim" hidden>แก้แล้วแต่ยังไม่ได้บันทึกในเครื่อง กด SHIFT + MENU (WRITE) ที่คีย์บอร์ดเพื่อเก็บถาวร</p>
+   </div>
+   <div class="panel stack">
+    <div class="row" style="margin:0"><h2 id="lTitle" class="grow" style="margin:0">พาร์ต 1</h2><button id="lSolo" aria-pressed="false">โซโล</button><button id="lOn" aria-pressed="false">ปิดอยู่</button></div>
+    <p id="lCh" class="bad" hidden></p>
+    <div class="row"><button id="lPrev" aria-label="เสียงก่อนหน้า">◀</button><strong id="lPatchName" class="grow" style="text-align:center;overflow-wrap:anywhere" aria-live="polite"></strong><button id="lNext" aria-label="เสียงถัดไป">▶</button></div>
+    <button id="lBrowse" class="main" style="width:100%">เลือกเสียงตามหมวด</button>
+    <div class="g2"><label class="f">เลขเสียง<input id="lNum" autocomplete="off" autocapitalize="characters" placeholder="Pf001 หรือ 501"></label><label class="f" hidden>เสียงตัวอย่าง<select id="lLib"><option value="">— เลือก —</option></select></label></div>
+    <p id="lErr" class="bad" aria-live="polite" style="font-size:14px;margin-top:4px"></p>
+    <div class="g2"><label class="f">คีย์ต่ำสุด<select id="lLo"></select></label><label class="f">คีย์สูงสุด<select id="lHi"></select></label></div>
+    <div class="wrapb"><button id="capLo" aria-pressed="false">กดคีย์ต่ำสุด</button><button id="capHi" aria-pressed="false">กดคีย์สูงสุด</button><button id="lFull">เต็มคีย์</button></div>
+    <p id="capMsg" class="ok" aria-live="polite" style="margin-top:4px"></p>
+    <div id="g_main"></div>
+    <details><summary>แต่งเสียง</summary><div id="g_tone"></div></details>
+    <details><summary>เอฟเฟกต์</summary><div id="g_fx"></div></details>
+    <details><summary>ขั้นสูง</summary><div id="g_adv"></div></details>
+   </div>
+  </div>
+ </section>
+ <section id="tDeep" hidden>
+  <div class="seg" role="tablist"><button type="button" role="tab" id="subFx" aria-selected="true">เอฟเฟกต์ MFX</button><button type="button" role="tab" id="subPatch" aria-selected="false">โครงสร้างเสียง</button></div>
+  <div id="pFx"><div class="panel"><h2>มัลติเอฟเฟกต์ (MFX)</h2><div class="row"><select id="mSlot" class="grow" aria-label="เลือก MFX"><option value="0">MFX1</option><option value="1">MFX2</option><option value="2">MFX3</option></select><button id="mRead">อ่านจากเครื่อง</button></div>
+   <div class="row"><button id="fxPrev" aria-label="เอฟเฟกต์ก่อนหน้า">◀</button><label class="grow"><select id="mType" aria-label="ชนิดเอฟเฟกต์"></select></label><button id="fxNext" aria-label="เอฟเฟกต์ถัดไป">▶</button></div><button id="fxOpen" class="main" style="width:100%">เลือกเอฟเฟกต์จากรายการ</button><p class="dim" id="mMsg" aria-live="polite"></p>
+   <div id="mBody"></div><details><summary>จัดการค่าเอฟเฟกต์</summary><div class="wrapb"><button id="fxKeep">จำค่านี้ไว้</button><button id="fxReset">กลับค่าโรงงาน</button></div>
+   <p class="dim">แต่ละเอฟเฟกต์ใช้ค่าของตัวเอง กดเก็บค่าจากเครื่องครั้งแรกครั้งเดียว (หลายนาที อย่ากดเปลี่ยนเสียงระหว่างนั้น)</p>
+   <button id="fxScan" class="main" style="width:100%">เก็บค่าเอฟเฟกต์จากเครื่อง</button><p class="dim" id="fxMsg" aria-live="polite"></p></details></div></div>
+  <div id="pPatch" hidden><div class="panel"><h2>แก้ข้างใน Patch</h2><div class="row"><select id="ePart" class="grow" aria-label="พาร์ตที่จะแก้"></select><button id="eRead">อ่านจากเครื่อง</button></div><p class="dim" id="eMsg" aria-live="polite"></p></div>
+  <div id="eBody"></div></div>
+  <p class="dim">ค่าที่แก้ยังเป็นชั่วคราว ถ้าจะเก็บถาวรให้กด WRITE ที่คีย์บอร์ด หรือกด "เก็บเป็นปุ่ม" ในหน้าเลเยอร์</p>
+ </section>
+ <section id="tLink" hidden>
+  <div class="stack">
+   <div class="panel stack">
+    <h2>การเชื่อมต่อ</h2>
+    <p id="support" class="dim"></p>
+    <label class="f">อุปกรณ์ MIDI<select id="port"></select></label>
+    <label class="f">MIDI channel (ปกติคือ 1 สไลเดอร์ในโหมด Performance จะปรับพาร์ตที่ใช้ channel นี้)<select id="ch"></select></label>
+    <div class="wrapb"><button id="tNote">ทดสอบเสียง</button><button id="tId">ถามชื่อเครื่อง</button><button id="panic">หยุดเสียงค้าง</button></div>
+   </div>
+   <div class="panel stack"><h2>คลังเสียงแยกหมวด</h2><p class="dim">ให้แอปอ่านชื่อและหมวดของทุกเสียงจากคีย์บอร์ด ทำครั้งเดียว ใช้เวลาราว 3–5 นาที ทำตอนซ้อมหรืออยู่บ้าน และอย่ากดเปลี่ยนเสียงระหว่างสแกน</p><progress id="scanBar" value="0"></progress><button id="scanBtn" class="main">สแกนเสียงจากเครื่อง</button><p class="dim" id="scanMsg" aria-live="polite"></p></div>
+   <div class="panel"><h2>บันทึกการส่งและรับ</h2><pre id="log" tabindex="0"></pre></div>
+   <div class="panel stack"><h2>สำรองปุ่มเสียง</h2>
+    <p class="dim">ปุ่มทั้งหมดเก็บในเบราว์เซอร์เครื่องนี้ คัดลอกข้อความไปวางในอีกเครื่องเพื่อย้ายได้</p>
+    <textarea id="bk" rows="4" aria-label="ข้อมูลสำรอง"></textarea>
+    <div class="wrapb"><button id="exp">สร้างและคัดลอก</button><button id="imp">นำเข้าจากช่องนี้</button></div>
+    <p class="dim" id="bkMsg" aria-live="polite"></p></div>
+  </div>
+ </section>
+</div></div>
+<dialog id="dlg" aria-labelledby="dT"><form method="dialog" class="stack">
+ <h2 id="dT">แก้ปุ่ม</h2>
+ <button type="button" id="learn">ใช้เสียงที่เปิดอยู่บนคีย์บอร์ด</button>
+ <p class="dim" id="learnMsg" aria-live="polite"></p>
+ <button type="button" id="dBrowse">เลือก Patch ตามหมวด</button>
+ <label class="f">หรือเลือกเอง<select id="dType">
+  <option value="uperf">Performance ที่บันทึกไว้ (User)</option>
+  <option value="pperf">Performance จากโรงงาน</option>
+  <option value="upatch">Patch ที่บันทึกไว้ (User 501–756)</option>
+  <option value="patch">Patch จากโรงงาน (เช่น Pf001)</option>
+  <option value="raw">ใส่เลข MSB LSB PC เอง</option></select></label>
+ <label class="f" id="fPerf">Performance<select id="dPerf"></select></label>
+ <div id="nBox"><button type="button" id="nLoad">ดึงรายชื่อจากเครื่อง</button> <span class="dim" id="nMsg" aria-live="polite"></span></div>
+ <label class="f" id="fPick">เสียงตัวอย่าง<select id="dPick"></select></label>
+ <label class="f" id="fNum">เลขเสียง<input id="dNum" autocomplete="off" autocapitalize="characters"></label>
+ <p class="bad" id="dErr" aria-live="polite" style="font-size:14px;margin-top:4px"></p>
+ <label class="f">ชื่อปุ่ม<input id="dName" maxlength="30" autocomplete="off"></label>
+ <div class="sw" id="dCol" role="group" aria-label="สีปุ่ม"></div>
+ <div class="wrapb"><button type="button" class="main" id="dSave">บันทึก</button><button type="button" id="dTry">ลองเสียง</button><button type="button" id="dClose">ปิด</button></div>
+</form></dialog>
+<dialog id="keep" aria-labelledby="kT"><form method="dialog" class="stack"><h2 id="kT">เก็บชุดนี้เป็นปุ่ม</h2><p class="dim" id="kPage"></p><label class="f">แทนที่ปุ่ม<select id="kPad"></select></label><label class="f">ชื่อปุ่ม<input id="kName" maxlength="30" autocomplete="off"></label><div class="wrapb"><button type="button" class="main" id="kOk">เก็บ</button><button type="button" id="kNo">ยกเลิก</button></div></form></dialog>
+<dialog id="lib" aria-labelledby="libT"><form method="dialog" class="stack">
+ <div class="row" style="margin:0"><h2 id="libT" class="grow" style="margin:0">เลือกเสียง</h2><button type="button" id="libClose">ปิด</button></div>
+ <input id="libQ" type="search" placeholder="ค้นชื่อหรือเลขเสียง" aria-label="ค้นหาเสียง">
+ <div id="cats" role="group" aria-label="หมวดเสียง"></div>
+ <label class="ck"><input type="checkbox" id="libStay">ค้างหน้านี้ไว้ ลองฟังทีละเสียง</label>
+ <p class="dim" id="libScanTip">ตอนนี้มีแค่เสียงตัวอย่าง ไปที่ ตั้งค่า &gt; สแกนเสียงจากเครื่อง เพื่อให้ครบทุกเสียง</p>
+ <p class="dim" id="libNote" aria-live="polite"></p>
+ <div id="libList"></div><button type="button" id="libMore">ดูเพิ่ม</button></form></dialog>
+<dialog id="mg" aria-labelledby="mgT"><form method="dialog" class="stack">
+ <div class="row" style="margin:0"><h2 id="mgT" class="grow" style="margin:0">รวม 2 Performance</h2><button type="button" id="mgClose">ปิด</button></div>
+ <p class="dim">ติ๊กเสียงที่จะเอา เอฟเฟกต์และค่ารวมใช้ของตัว A เสียงจากตัว B จึงอาจฟังต่างจากเดิม</p>
+ <div class="panel"><label class="f">ตัว A (ตัวหลัก)<select id="mgA"></select></label><div id="mgListA"></div></div>
+ <div class="panel"><label class="f">ตัว B<select id="mgB"></select></label><div id="mgListB"></div></div>
+ <p class="dim" id="mgMsg" aria-live="polite"></p>
+ <button type="button" id="mgGo" class="main" style="width:100%">รวมเสียง</button></form></dialog>
+<dialog id="fxDlg" aria-labelledby="fxT"><form method="dialog" class="stack"><div class="row" style="margin:0"><h2 id="fxT" class="grow" style="margin:0">เลือกเอฟเฟกต์ (78 ชนิด)</h2><button type="button" id="fxClose">ปิด</button></div><div id="fxGrid"></div></form></dialog>
+<dialog id="ask" aria-labelledby="aT"><form method="dialog" class="stack"><h2 id="aT"></h2><input id="aIn" maxlength="40" aria-labelledby="aT"><div class="wrapb"><button type="button" class="main" id="aOk">ตกลง</button><button type="button" id="aNo">ยกเลิก</button></div></form></dialog>
+<script src="app.js"></script>
+</body></html>
