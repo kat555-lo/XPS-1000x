@@ -970,6 +970,15 @@ for(const[id,k,dv,lo,hi]of[['qOctD','oct',-1,-3,3],['qOctU','oct',1,-3,3],['qKey
 for(const[id,k]of[['qOct','oct'],['qKey','key']])$(id).onclick=()=>{if(!QK[k]||!need())return;QK[k]=0;applyQuick();paintQuick();};
 let volTimer=0;
 $('qVol').oninput=()=>{if(!need()){paintQuick();return;}QK.vol=+$('qVol').value;paintQuick();if(!volTimer)volTimer=setTimeout(()=>{volTimer=0;applyQuick();},60);};
+/* volume: slide anywhere on it (a tap alone changes nothing, so no jumps mid-song); tap twice to go back to the sound's own level */
+{const box=$('qVol').parentElement;let t=null,last=0;
+ const set=v=>{if(!need())return;$('qVol').value=v;$('qVol').oninput();};
+ box.addEventListener('pointerdown',e=>{e.preventDefault();t={x:e.clientX,v:QK.vol,moved:false,id:e.pointerId};try{box.setPointerCapture(e.pointerId);}catch(x){}});
+ box.addEventListener('pointermove',e=>{if(!t||e.pointerId!==t.id)return;const dx=e.clientX-t.x;if(!t.moved&&Math.abs(dx)<8)return;t.moved=true;
+  set(clamp(Math.round(t.v+dx*127/Math.max(90,$('qVol').offsetWidth)),0,127));});
+ box.addEventListener('pointerup',e=>{if(!t||e.pointerId!==t.id)return;const tap=!t.moved;t=null;if(!tap){last=0;return;}
+  if(Date.now()-last<450){last=0;set(100);buzz();toast('ความดังกลับเป็นค่าเดิมของเสียง');}else last=Date.now();});
+ box.addEventListener('pointercancel',()=>t=null);box.addEventListener('click',e=>e.preventDefault());}
 $('qStop').onclick=()=>{$('panic').click();toast('หยุดเสียงค้างแล้ว');};
 
 /* search: play any sound straight from the list; keeps the last ones used */
