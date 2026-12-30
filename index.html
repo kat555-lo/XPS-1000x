@@ -305,14 +305,8 @@ body.velvet .pads .pad.ghost{box-shadow:0 0 0 2px #ff2a36,0 16px 30px #000c!impo
 body.velvet{--card:#161415;--edge:#ffffff10;--edge2:#ffffff1f;--line:#ff2a3640;--hot:#ff2a36;--vio:#a5101b!important;accent-color:#ff2a36;
  --btn:linear-gradient(#272426,#171516);--red:linear-gradient(#ff3b46,#b80d18)}
 html:has(body.velvet){background:#0b0a0b!important}body.velvet{background:transparent!important}
-body.velvet::before{display:block!important;content:"";position:fixed;inset:0;z-index:-1;-webkit-mask-image:none;mask-image:none;animation:none;opacity:1;
- background:
-  radial-gradient(70% 90% at 100% 0,#ff142845,#0000 60%),radial-gradient(60% 80% at 0 100%,#ff142838,#0000 60%),
-  linear-gradient(27deg,#070707 3px,#0000 3px) 0 3px/12px 12px,linear-gradient(207deg,#070707 3px,#0000 3px) 6px 0/12px 12px,
-  linear-gradient(27deg,#302d30 3px,#0000 3px) 0 6px/12px 12px,linear-gradient(207deg,#302d30 3px,#0000 3px) 6px 3px/12px 12px,
-  linear-gradient(90deg,#171617 6px,#0000 6px) 0 0/12px 12px,
-  linear-gradient(#222022 25%,#1a191a 25% 50%,#0000 50% 75%,#2a272a 75%) 0 0/12px 12px #0f0e0f}
-body.velvet .stage{background:#0b0a0be6!important;border-bottom:2px solid #ff2a36;box-shadow:0 2px 10px #ff2a3640}
+body.velvet::before{display:block!important;content:"";position:fixed;inset:0;z-index:-1;-webkit-mask-image:none;mask-image:none;animation:none;opacity:1;background:repeating-linear-gradient(45deg,#111 0 3px,#070707 3px 6px)}
+body.velvet .stage{background:repeating-linear-gradient(45deg,#111 0 3px,#070707 3px 6px)!important;border-bottom:2px solid #ff2a36;box-shadow:0 2px 10px #ff2a3640}
 body.velvet nav{background:#0b0a0bed!important;border-right:1px solid #ff2a3666!important}
 body.velvet nav button[aria-selected=true]{background:linear-gradient(90deg,#ff2a3640,#ff2a3608)!important;border-color:#ff2a36!important}
 
