@@ -89,6 +89,8 @@ function onMidi(e){
  if(sysIn(d))return;
  log('← '+hex(d.length>24?d.slice(0,24):d)+(d.length>24?' …':''));
  if(s===0x90&&d[2]>0)capNote(d[1]);
+ if(s===0x90||s===0x80)liveNote(d[1],s===0x90?d[2]:0);
+ if(s===0xB0&&(d[1]===120||d[1]===123)){held.clear();$('chord').hidden=true;}
  const b=bank[c]||(bank[c]={m:0,l:0});
  if(s===0xB0&&d[1]===0)b.m=d[2];
  else if(s===0xB0&&d[1]===32)b.l=d[2];
@@ -758,3 +760,89 @@ const fillRange=r=>{const a=+r.min||0,b=r.max===''?100:+r.max;r.style.setPropert
 {const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');Object.defineProperty(HTMLInputElement.prototype,'value',{configurable:true,enumerable:true,get:d.get,set(v){d.set.call(this,v);if(this.type==='range')fillRange(this);}});}
 document.addEventListener('input',e=>{if(e.target.type==='range')fillRange(e.target);});
 document.querySelectorAll('input[type=range]').forEach(fillRange);
+
+/* iPhone notch: some browsers (MIDIWeb) draw under it and report no safe area, so reserve it here */
+const NKEY='xps10notch';
+function fitScreen(){
+ const root=document.documentElement,st=root.style;['--safe-l','--safe-r','--safe-b'].forEach(k=>st.removeProperty(k));
+ const mode=$('notch').value;if(mode==='off'||innerWidth<=innerHeight||innerHeight>520)return;
+ const long=Math.max(screen.width,screen.height),short=Math.min(screen.width,screen.height);
+ const cs=getComputedStyle(root),reported=parseFloat(cs.getPropertyValue('--probe-l'))||0;
+ const size=long>=852&&short>=393?59:47;
+ let side=mode;
+ if(mode==='auto'){
+  // only a notched iPhone whose page really reaches the screen edges, and only if the browser says nothing
+  if(!(/iPhone|iPod/.test(navigator.userAgent)&&long/short>2&&innerWidth>=long-2)||reported>0)return;
+  const a=typeof window.orientation==='number'?window.orientation:screen.orientation?screen.orientation.angle:0;
+  side=a===90?'left':a===-90||a===270?'right':'both';
+ }
+ if(side!=='right')st.setProperty('--safe-l',size+'px');
+ if(side!=='left')st.setProperty('--safe-r',size+'px');
+ st.setProperty('--safe-b','16px');
+}
+try{const v=localStorage.getItem(NKEY);if(v)$('notch').value=v;}catch(e){}
+if(!$('notch').value)$('notch').value='auto';
+$('notch').onchange=()=>{try{localStorage.setItem(NKEY,$('notch').value);}catch(e){}fitScreen();};
+addEventListener('resize',fitScreen);addEventListener('orientationchange',()=>setTimeout(fitScreen,250));fitScreen();
+/* a flash on the pad that was just hit */
+$('pads').addEventListener('pointerdown',e=>{const b=e.target.closest('.pad');if(!b)return;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');});
+
+/* ===================== extras: looks and feel ===================== */
+const calm=()=>document.body.classList.contains('calm')||matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
+/* colour themes */
+const THEMES=[['ฟ้านีออน','#3df3ff','#8b5cff'],['ม่วงชมพู','#ff6ad5','#7b5cff'],['เขียวเลเซอร์','#5dffa8','#00c2ff'],['ส้มไฟ','#ffb03a','#ff3d6e'],['ทองดำ','#ffd60a','#ff8a1f']];
+function setTheme(i){const t=THEMES[i]||THEMES[0],s=document.documentElement.style;s.setProperty('--acc',t[1]);s.setProperty('--vio',t[2]);pref('xps10theme',i);
+ [...$('themes').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));}
+THEMES.forEach(([n,a,b],i)=>{const x=document.createElement('button');x.type='button';x.textContent=n;x.style.setProperty('--a',a);x.style.setProperty('--b',b);x.onclick=()=>setTheme(i);$('themes').append(x);});
+setTheme(+pref('xps10theme')||0);
+$('fxOn').checked=pref('xps10calm')!=='1';document.body.classList.toggle('calm',!$('fxOn').checked);
+$('fxOn').onchange=()=>{pref('xps10calm',$('fxOn').checked?'0':'1');document.body.classList.toggle('calm',!$('fxOn').checked);};
+/* notes played on the keyboard: light bars and name the chord */
+const held=new Map(),bars=new Float32Array(61);let drawing=false;
+const PC=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const CHORDS=[['','0,4,7'],['m','0,3,7'],['7','0,4,7,10'],['maj7','0,4,7,11'],['m7','0,3,7,10'],['sus4','0,5,7'],['sus2','0,2,7'],['dim','0,3,6'],['aug','0,4,8'],['6','0,4,7,9'],['m6','0,3,7,9'],['add9','0,2,4,7'],['9','0,2,4,7,10'],['m7b5','0,3,6,10'],['dim7','0,3,6,9'],['5','0,7']];
+function chordName(notes){
+ if(!notes.length)return'';const n=[...notes].sort((a,b)=>a-b),bass=n[0]%12,set=[...new Set(n.map(x=>x%12))];
+ if(set.length===1)return PC[bass]+(n.length===1?Math.floor(n[0]/12)-1:'');
+ for(const root of[bass,...set.filter(x=>x!==bass)]){const shape=set.map(x=>(x-root+12)%12).sort((a,b)=>a-b).join();
+  const hit=CHORDS.find(c=>c[1]===shape);if(hit)return PC[root]+hit[0]+(root===bass?'':'/'+PC[bass]);}
+ return n.slice(0,4).map(x=>PC[x%12]).join(' ');
+}
+function liveNote(note,vel){
+ if(vel){held.set(note,vel);const i=Math.max(0,Math.min(60,note-36));bars[i]=Math.max(bars[i],vel/127);if(i)bars[i-1]=Math.max(bars[i-1],vel/300);if(i<60)bars[i+1]=Math.max(bars[i+1],vel/300);}
+ else held.delete(note);
+ const t=chordName([...held.keys()]);$('chord').textContent=t;$('chord').hidden=!t;
+ if(!drawing&&!calm()){drawing=true;requestAnimationFrame(drawViz);}
+}
+function drawViz(){
+ const c=$('viz'),w=c.clientWidth*2,h=c.clientHeight*2;if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+ const g=c.getContext('2d'),cs=getComputedStyle(document.documentElement);g.clearRect(0,0,w,h);
+ const fill=g.createLinearGradient(0,h,0,0);fill.addColorStop(0,cs.getPropertyValue('--vio'));fill.addColorStop(1,cs.getPropertyValue('--acc'));g.fillStyle=fill;
+ let live=false;const step=w/61;
+ for(let i=0;i<61;i++){const down=held.has(i+36);if(!down)bars[i]*=.9;if(bars[i]>.02){live=true;const y=bars[i]*h;g.fillRect(i*step,h-y,Math.max(2,step-2),y);}else bars[i]=0;}
+ if(live)requestAnimationFrame(drawViz);else{drawing=false;g.clearRect(0,0,w,h);}
+}
+/* touch: ripple, sparks and a short buzz where the phone allows it */
+function burst(x,y,colour){
+ if(calm())return;
+ const make=cls=>{const e=document.createElement('i');e.className=cls;e.style.left=x+'px';e.style.top=y+'px';e.style.setProperty('--c',colour);document.body.append(e);return e;};
+ const r=make('ripple');r.animate([{transform:'scale(.4)',opacity:1},{transform:'scale(7)',opacity:0}],{duration:450,easing:'ease-out'}).onfinish=()=>r.remove();
+ for(let i=0;i<12;i++){const s=make('spark'),a=i/12*Math.PI*2+Math.random()*.5,d=40+Math.random()*55;
+  s.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(0)`,opacity:0}],{duration:420+Math.random()*260,easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>s.remove();}
+}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.pad,#fxGrid button,.snd .pick,#lParts button');if(!b||b.closest('.editing'))return;
+ burst(e.clientX,e.clientY,getComputedStyle(b).getPropertyValue('--c').trim()||'var(--acc)');if(navigator.vibrate)navigator.vibrate(12);},true);
+/* shine layer on every pad */
+const addShine=()=>document.querySelectorAll('#pads .pad').forEach((b,i)=>{b.style.setProperty('--i',i);if(!b.querySelector('.shine')){const s=document.createElement('i');s.className='shine';b.append(s);}});
+/* page changes slide in; swipe the screen at the top to change page */
+let slideTimer;
+function slide(dir){const p=$('pads');p.classList.remove('in-l','in-r');void p.offsetWidth;p.classList.add(dir>0?'in-r':'in-l');clearTimeout(slideTimer);slideTimer=setTimeout(()=>p.classList.remove('in-l','in-r'),700);}
+const turn=d=>{goPage(S.page+d);slide(d);};
+$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);$('page').onchange=e=>{const n=+e.target.value,d=n<S.page?-1:1;goPage(n);slide(d);};
+{let x=null;const l=document.querySelector('.lcd');l.style.touchAction='pan-y';
+ l.addEventListener('pointerdown',e=>x=e.clientX);l.addEventListener('pointerup',e=>{if(x!==null&&Math.abs(e.clientX-x)>50&&!$('tPlay').hidden)turn(e.clientX<x?1:-1);x=null;});}
+new MutationObserver(()=>{const l=document.querySelector('.lcd');l.classList.remove('flash');void l.offsetWidth;l.classList.add('flash');}).observe($('lcd'),{childList:true});
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{const s=$({play:'tPlay',layer:'tLayer',tone:'tTone',deep:'tDeep',link:'tLink'}[b.dataset.v]);s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter');setTimeout(()=>s.classList.remove('enter'),350);}));
+addShine();slide(1);
+setTimeout(()=>$('boot').remove(),1300);
