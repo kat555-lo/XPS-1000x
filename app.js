@@ -913,12 +913,23 @@ drawPages();setTimeout(fitPads,400);
 const QK={oct:0,key:0,vol:100,data:null,id:'',tok:0,quiet:0};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const PT=[0x1F,0,0,0];
+/* scenes: which layers are on, their balance, octave, key and volume; four per sound, kept on the phone only */
+const SKEY='xps10scenes',MKEY='xps10qmode';let scenes={},qmode='scene';
+try{scenes=JSON.parse(localStorage.getItem(SKEY))||{};if(localStorage.getItem(MKEY)==='layer')qmode='layer';}catch(e){}
+function paintScenes(){
+ const d=QK.data,mine=scenes[QK.id]||[];$('qMode').firstChild.textContent=qmode==='scene'?'ซีน':'ชั้น';
+ [...$('qLayers').children].forEach((b,i)=>{const s=d&&mine[i],n='ABCD'[i];b.disabled=!d;b.classList.toggle('has',!!s);
+  b.setAttribute('aria-pressed',!!s&&QK.scene===i);b.firstChild.textContent=n;b.children[1].textContent=!d?'–':s?'พร้อม':'+ เก็บ';
+  b.setAttribute('aria-label',`ซีน ${n} ${s?'กดเรียก กดค้างเพื่อบันทึกทับ':'ว่าง กดเพื่อบันทึก'}`);});
+}
 function paintQuick(){
- const d=QK.data;[...$('qLayers').children].forEach((b,i)=>{let on=false,name='';
+ const d=QK.data;if(qmode==='layer')$('qMode').firstChild.textContent='ชั้น';
+ [...$('qLayers').children].forEach((b,i)=>{if(qmode!=='layer')return;b.firstChild.textContent=i+1;b.classList.remove('has');let on=false,name='';
   if(d&&d.perf){const q=d.parts[i];if(q){on=!!q.z[1];name=q.name||'พาร์ต '+(i+1);}}
   else if(d){on=!!d.tmt[TMT[i]];name='โทน '+(i+1);}
   b.disabled=!d;b.setAttribute('aria-pressed',on);b.children[1].textContent=name||'–';
   b.setAttribute('aria-label',`เลเยอร์ ${i+1} ${name} ${on?'เปิด':'ปิด'}`);});
+ if(qmode==='scene')paintScenes();
  $('qOct').textContent=sg(QK.oct);$('qKey').textContent=sg(QK.key);$('qVol').value=QK.vol;$('qVolOut').textContent=QK.vol+'%';
  $('qOct').classList.toggle('changed',!!QK.oct);$('qKey').classList.toggle('changed',!!QK.key);$('qVolOut').classList.toggle('changed',QK.vol!==100);
 }
@@ -949,7 +960,7 @@ async function quickLoad(){
  QK.data=d;if(changed())applyQuick();paintQuick();
  if(d.perf)for(let i=0;i<4;i++){const n=text(await ask1(nameAddr(i,d.parts[i].p[4]),12,300));if(my!==QK.tok)return;d.parts[i].name=n;paintQuick();}
 }
-{const hush=()=>{QK.tok++;QK.data=null;QK.quiet=Date.now()+2500;paintQuick();};
+{const hush=()=>{QK.tok++;QK.data=null;QK.scene=null;QK.quiet=Date.now()+2500;paintQuick();};
  const perf0=firePerf,patch0=firePatch;
  firePerf=async function(r,p,my,tones){hush();await perf0(r,p,my,tones);if(my===seq){QK.quiet=0;quickLoad();}};
  firePatch=async function(r,p,my,tones){hush();await patch0(r,p,my,tones);if(my===seq){remember(r);await later(150);if(my===seq){QK.quiet=0;quickLoad();}}};}
@@ -959,17 +970,17 @@ setInterval(async()=>{if(!out||!sysex||scanning||document.hidden||$('tPlay').hid
  if([x.mode,b.msb,b.lsb,b.pc].join('.')!==QK.id)quickLoad();},2000);
 
 for(let i=0;i<4;i++){const b=document.createElement('button');b.type='button';b.innerHTML='<b></b><small></small>';b.firstChild.textContent=i+1;
- b.onclick=()=>{const d=QK.data;if(!d)return;
-  if(d.perf){const q=d.parts[i];q.z[1]=q.z[1]?0:1;send(dt1([0x10,0,0x50+i,1],[q.z[1]]),'เลเยอร์ '+(i+1));if(q.z[1]&&changed())applyQuick();}
+ b.onclick=()=>{const d=QK.data;if(!d)return;if(qmode==='scene')return sceneTap(i);QK.scene=null;
+  if(d.perf){const q=d.parts[i];q.z[1]=q.z[1]?0:1;send(dt1([0x10,0,0x50+i,1],[q.z[1]]),'เลเยอร์ '+(i+1));if(q.z[1])applyQuick();}
   else{const o=TMT[i];d.tmt[o]=d.tmt[o]?0:1;send(dt1(at(PT,0x800+o),[d.tmt[o]]),'โทน '+(i+1));}
   buzz();paintQuick();};
  $('qLayers').append(b);}
 const need=()=>{if(QK.data)return true;if(!out||!sysex)toast('เชื่อมต่อคีย์บอร์ดก่อน');else{toast('กำลังอ่านเสียง ลองอีกครั้ง');quickLoad();}return false;};
 for(const[id,k,dv,lo,hi]of[['qOctD','oct',-1,-3,3],['qOctU','oct',1,-3,3],['qKeyD','key',-1,-12,12],['qKeyU','key',1,-12,12]])
- $(id).onclick=()=>{if(!need())return;QK[k]=clamp(QK[k]+dv,lo,hi);applyQuick();paintQuick();buzz();};
-for(const[id,k]of[['qOct','oct'],['qKey','key']])$(id).onclick=()=>{if(!QK[k]||!need())return;QK[k]=0;applyQuick();paintQuick();};
+ $(id).onclick=()=>{if(!need())return;QK.scene=null;QK[k]=clamp(QK[k]+dv,lo,hi);applyQuick();paintQuick();buzz();};
+for(const[id,k]of[['qOct','oct'],['qKey','key']])$(id).onclick=()=>{if(!QK[k]||!need())return;QK.scene=null;QK[k]=0;applyQuick();paintQuick();};
 let volTimer=0;
-$('qVol').oninput=()=>{if(!need()){paintQuick();return;}QK.vol=+$('qVol').value;paintQuick();if(!volTimer)volTimer=setTimeout(()=>{volTimer=0;applyQuick();},60);};
+$('qVol').oninput=()=>{if(!need()){paintQuick();return;}QK.scene=null;QK.vol=+$('qVol').value;paintQuick();if(!volTimer)volTimer=setTimeout(()=>{volTimer=0;applyQuick();},60);};
 /* volume: slide anywhere on it (a tap alone changes nothing, so no jumps mid-song); tap twice to go back to the sound's own level */
 {const box=$('qVol').parentElement;let t=null,last=0;
  const set=v=>{if(!need())return;$('qVol').value=v;$('qVol').oninput();};
@@ -979,6 +990,39 @@ $('qVol').oninput=()=>{if(!need()){paintQuick();return;}QK.vol=+$('qVol').value;
  box.addEventListener('pointerup',e=>{if(!t||e.pointerId!==t.id)return;const tap=!t.moved;t=null;if(!tap){last=0;return;}
   if(Date.now()-last<450){last=0;set(100);buzz();toast('ความดังกลับเป็นค่าเดิมของเสียง');}else last=Date.now();});
  box.addEventListener('pointercancel',()=>t=null);box.addEventListener('click',e=>e.preventDefault());}
+/* read what the keyboard really has right now, so edits made on the other pages are kept too */
+async function snapScene(){
+ const d=QK.data,my=QK.tok,on=[],lv=[];
+ if(d.perf){for(let i=0;i<16;i++){const z=await ask1([0x10,0,0x50+i,0],0x1B,400);if(my!==QK.tok||!z||z.length<14)return null;d.parts[i].z[1]=z[1];on.push(z[1]?1:0);}
+  for(let i=0;i<4;i++){const q=d.parts[i],p=await ask1([0x10,0,0x20+i,0],0x31,400);if(my!==QK.tok||!p||p.length<0x25)return null;
+   const c=p[7];if(QK.vol&&c!==q.p[7]&&c!==clamp(Math.round(q.p[7]*QK.vol/100),0,127))q.p[7]=clamp(Math.round(c*100/QK.vol),0,127);lv.push(q.p[7]);}}
+ else{const t=await ask2(at(PT,0x800),0x29,600);if(my!==QK.tok||!t)return null;for(const o of TMT){d.tmt[o]=t[o];on.push(t[o]?1:0);}}
+ return{perf:d.perf,on,lv,oct:QK.oct,key:QK.key,vol:QK.vol};
+}
+const keepScenes=()=>pref(SKEY,JSON.stringify(scenes));
+let snapping=false;
+async function storeScene(i){
+ if(snapping)return;snapping=true;const id=QK.id,s=await snapScene();snapping=false;
+ if(!s||id!==QK.id){toast('อ่านเสียงจากคีย์บอร์ดไม่ได้ ลองอีกครั้ง');return;}
+ const list=scenes[id]||(scenes[id]=[]),old=list[i]||null,n='ABCD'[i];list[i]=s;QK.scene=i;keepScenes();paintQuick();buzz();
+ toast((old?'บันทึกทับซีน ':'บันทึกซีน ')+n+' แล้ว',()=>{list[i]=old;QK.scene=null;keepScenes();paintQuick();});
+}
+function sceneTap(i){
+ const d=QK.data,s=(scenes[QK.id]||[])[i];if(!s||s.perf!==d.perf)return storeScene(i);
+ QK.oct=s.oct;QK.key=s.key;QK.vol=s.vol;
+ const label='ซีน '+'ABCD'[i],set=(k,v)=>{if(d.perf){d.parts[k].z[1]=v;send(dt1([0x10,0,0x50+k,1],[v]),label);}else{d.tmt[TMT[k]]=v;send(dt1(at(PT,0x800+TMT[k]),[v]),label);}};
+ if(d.perf)s.lv.forEach((v,k)=>{if(d.parts[k].p)d.parts[k].p[7]=v;});
+ /* new layers come in before old ones drop out, so there is no gap */
+ for(const want of[1,0])s.on.forEach((v,k)=>{if(v===want)set(k,v);});
+ QK.scene=i;applyQuick();
+ paintQuick();buzz();
+}
+[...$('qLayers').children].forEach((b,i)=>{let timer=0,long=false;
+ b.addEventListener('pointerdown',()=>{long=false;if(qmode!=='scene'||!QK.data||!(scenes[QK.id]||[])[i]||document.body.classList.contains('locked'))return;timer=setTimeout(()=>{long=true;storeScene(i);},650);});
+ for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>clearTimeout(timer));
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ const tap=b.onclick;b.onclick=()=>{if(long){long=false;return;}tap();};});
+$('qMode').onclick=()=>{qmode=qmode==='scene'?'layer':'scene';pref(MKEY,qmode);paintQuick();buzz();toast(qmode==='scene'?'ซีน A–D: กดเรียก กดค้างบันทึกทับ':'ชั้นเสียง 1–4: กดเปิด/ปิด');};
 $('qStop').onclick=()=>{$('panic').click();toast('หยุดเสียงค้างแล้ว');};
 
 /* search: play any sound straight from the list; keeps the last ones used */
@@ -998,7 +1042,7 @@ $('qFind').onclick=()=>openPicker(s=>{const t=identify(s.msb,s.lsb,s.pc);
 paintQuick();setTimeout(fitPads,500);
 
 /* ===================== backup to a file: cards, favourites, effect values, scanned sound names ===================== */
-function backupData(){return JSON.stringify({app:'xps-1000X',v:1,date:new Date().toISOString(),data:S,fav:[...favs],fx,lib:bank2,recent});}
+function backupData(){return JSON.stringify({app:'xps-1000X',v:1,date:new Date().toISOString(),data:S,fav:[...favs],fx,lib:bank2,recent,scenes});}
 $('fileSave').onclick=async()=>{
  const d=new Date(),two=n=>String(n).padStart(2,'0'),name=`xps-1000X-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}.json`;
  const msg=t=>$('bkMsg').textContent=t,text=backupData();
@@ -1015,6 +1059,7 @@ function restore(o){
   if(Array.isArray(o.fav)){favs=new Set(o.fav.filter(x=>typeof x==='string'));pref(FKEY,JSON.stringify([...favs]));}
   if(o.fx){for(const k of['base','mine'])for(const[t,v]of Object.entries(o.fx[k]||{}))if(fxOk(v))fx[k][t]=v;fxSave();fxInfo();}
   if(Array.isArray(o.lib)&&o.lib.length){bank2=o.lib.slice(0,TOTAL).map(x=>Array.isArray(x)?[String(x[0]).slice(0,16),x[1]|0]:null);pref(CKEY,JSON.stringify(bank2));}
+  if(o.scenes&&typeof o.scenes==='object'){for(const[k,v]of Object.entries(o.scenes))if(Array.isArray(v))scenes[k]=v.slice(0,4).map(x=>x&&Array.isArray(x.on)&&Array.isArray(x.lv)?x:null);keepScenes();paintQuick();}
   if(Array.isArray(o.recent)){recent=o.recent.filter(x=>typeof x==='string').slice(0,30);pref(RKEY,JSON.stringify(recent));}
   $('ch').value=S.ch;drawPages();$('bkMsg').textContent='กู้คืนจากไฟล์แล้ว';});
 }

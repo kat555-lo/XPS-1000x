@@ -344,6 +344,10 @@ body.velvet #toast{background:#1b191af7;border-color:#ff2a36}
 body.velvet #qLayers button[aria-pressed=false]{opacity:.55}
 #pFx>.panel:not([hidden]):has(>#mBody:empty){display:block}
 body.velvet.velvet.velvet.velvet .snd button.pick,body.velvet.velvet.velvet.velvet .snd button.star{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}body.velvet .snd{border-color:#ffffff1f!important;box-shadow:0 3px 6px #000a}body.velvet .snd{background:#161415!important}body.velvet .snd.on{border-color:#ff2a36!important}
+#quick #qMode{flex:none;width:40px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-size:12px}
+#qMode small{font-size:11px;color:var(--dim)}
+#qLayers button{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+body.velvet #qLayers button.has{opacity:1;border-color:#ff2a36aa!important}
 </style>
 </head>
 <body>
@@ -374,7 +378,7 @@ body.velvet.velvet.velvet.velvet .snd button.pick,body.velvet.velvet.velvet.velv
     <button id="grab" aria-pressed="false">เก็บเสียงจากเครื่อง</button>
    </div>
    <p id="grabMsg" class="ok" hidden>เรียก Favorite หรือเสียงที่ต้องการบนคีย์บอร์ด แล้วแตะปุ่มที่จะเก็บ ทำต่อเนื่องได้เลย</p>
-   <div id="quick" role="group" aria-label="ปรับด่วน"><div id="qLayers" role="group" aria-label="เลเยอร์"></div>
+   <div id="quick" role="group" aria-label="ปรับด่วน"><button type="button" id="qMode" aria-label="สลับระหว่างซีนกับชั้นเสียง"><b>ซีน</b><small aria-hidden="true">⇄</small></button><div id="qLayers" role="group" aria-label="ซีนและเลเยอร์"></div>
  <div class="qstep"><button type="button" id="qOctD" aria-label="อ็อกเทฟลง">−</button><span class="qmid"><small aria-hidden="true">อ็อกเทฟ</small><button type="button" class="val" id="qOct" aria-label="อ็อกเทฟ กดเพื่อรีเซ็ต">0</button></span><button type="button" id="qOctU" aria-label="อ็อกเทฟขึ้น">+</button></div>
  <div class="qstep"><button type="button" id="qKeyD" aria-label="คีย์ลง">−</button><span class="qmid"><small aria-hidden="true">คีย์</small><button type="button" class="val" id="qKey" aria-label="คีย์ กดเพื่อรีเซ็ต">0</button></span><button type="button" id="qKeyU" aria-label="คีย์ขึ้น">+</button></div>
  <label class="qvol"><span class="cap">ความดัง <output id="qVolOut">100%</output></span><input type="range" id="qVol" min="0" max="127" value="100" aria-label="ความดัง"></label>
